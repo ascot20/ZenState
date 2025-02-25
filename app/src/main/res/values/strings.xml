@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">ZenState</string>
+    <string name="zenstate">ZenState</string>
+    <string name="app_logo">app logo</string>
 </resources>
