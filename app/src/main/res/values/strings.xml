@@ -2,4 +2,7 @@
     <string name="app_name">ZenState</string>
     <string name="zenstate">ZenState</string>
     <string name="app_logo">app logo</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="next">Next</string>
 </resources>
