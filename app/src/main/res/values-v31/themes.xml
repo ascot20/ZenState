@@ -3,6 +3,7 @@
     <style name="Theme.ZenState" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:windowSplashScreenBackground">@color/md_theme_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/zen_logo</item>
+        <item name="android:fontFamily">@font/poppins</item>
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_primaryContainer</item>

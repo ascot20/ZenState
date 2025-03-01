@@ -27,7 +27,8 @@ public class OnboardingActivity extends AppCompatActivity {
         if(savedInstanceState == null){
             getSupportFragmentManager().beginTransaction()
                     .setReorderingAllowed(true)
-                    .add(R.id.onboarding_fragment_container_view, OnboardingFirstFragment.class, null)
+                    .add(R.id.onboarding_fragment_container_view, OnboardingFirstFragment.class,
+                            null)
                     .commit();
         }
     }
