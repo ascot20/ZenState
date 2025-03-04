@@ -1,6 +1,7 @@
 package com.example.zenstate;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -9,8 +10,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class MainActivity extends AppCompatActivity {
 
+    private final boolean isFirstTimeUserDefault = true;
+
+    private FirebaseAuth mAuth;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -22,7 +29,49 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        mAuth = FirebaseAuth.getInstance();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if(currentUser != null && checkNewUser() == false){
+            navigateToHome();
+        }
+        else if(currentUser == null && checkNewUser() == false){
+            navigateToLogin();
+        }
+        else{
+            navigateToOnboarding();
+        }
+        finish();
+    }
+
+    private boolean checkNewUser(){
+        SharedPreferences sharedPref =
+                getSharedPreferences(getString(R.string.preference_file_key), MODE_PRIVATE);
+
+        boolean isNewUser = sharedPref.getBoolean(getString(R.string.is_first_time_user_key),
+                isFirstTimeUserDefault);
+
+        return isNewUser;
+    }
+
+    private void navigateToOnboarding(){
         Intent intent = new Intent(this, OnboardingActivity.class);
+        startActivity(intent);
+    }
+
+    private void navigateToLogin(){
+        Intent intent = new Intent(this, LogInActivity.class);
+        startActivity(intent);
+    }
+
+    private void navigateToHome(){
+        Intent intent = new Intent(this, HomeActivity.class);
         startActivity(intent);
     }
 }
