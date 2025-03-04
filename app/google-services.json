@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "704856315804",
+    "project_id": "zenstate-v1",
+    "storage_bucket": "zenstate-v1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:704856315804:android:e35482d36362f4d607da59",
+        "android_client_info": {
+          "package_name": "com.example.zenstate"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "704856315804-9qc9r594nmna3t88fs7nigjg77ogv02k.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.zenstate",
+            "certificate_hash": "8c3b60b45246651cbcba00cafc37e22660c77edd"
+          }
+        },
+        {
+          "client_id": "704856315804-9d8mcdj9i9rtfv4ibennlqhtkniund1f.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDeBnR-Yp-wP8QXQ4KESqzmYR8kEGaPiMs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "704856315804-9d8mcdj9i9rtfv4ibennlqhtkniund1f.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
