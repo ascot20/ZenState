@@ -85,7 +85,7 @@ public class SignupActivity extends AppCompatActivity {
                         if (task.isSuccessful()) {
                             Log.d(TAG, "createUserWithEmail:success");
                             FirebaseUser currentUser = mAuth.getCurrentUser();
-                            navigateToHome(currentUser);
+                            navigateToConfiguration(currentUser);
                         } else {
                             Exception exception = task.getException();
 
@@ -105,8 +105,8 @@ public class SignupActivity extends AppCompatActivity {
                 });
     }
 
-    private void navigateToHome(FirebaseUser user) {
-        Intent intent = new Intent(this, HomeActivity.class);
+    private void navigateToConfiguration(FirebaseUser user) {
+        Intent intent = new Intent(this, ConfigurationActivity.class);
         intent.putExtra(getString(R.string.current_user), user);
         startActivity(intent);
         finish();
