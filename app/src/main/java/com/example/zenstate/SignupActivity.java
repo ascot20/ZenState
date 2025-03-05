@@ -1,10 +1,11 @@
 package com.example.zenstate;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -16,10 +17,12 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
-import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 
 public class SignupActivity extends AppCompatActivity {
@@ -30,6 +33,7 @@ public class SignupActivity extends AppCompatActivity {
     private TextInputLayout usernameTextField;
     private TextInputLayout emailTextField;
     private TextInputLayout passwordTextField;
+    private TextView loginTextView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,35 +52,97 @@ public class SignupActivity extends AppCompatActivity {
         emailTextField = findViewById(R.id.email_textfield);
         passwordTextField = findViewById(R.id.password_textfield);
         signUpButton = findViewById(R.id.create_account_button);
+        loginTextView = findViewById(R.id.log_in_textView);
 
         signUpButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
                 String username = usernameTextField.getEditText().getText().toString();
                 String email = emailTextField.getEditText().getText().toString();
                 String password = passwordTextField.getEditText().getText().toString();
-                Log.d("test", email);
 
-                signUpUser(email, password);
+                if (validateInputs(username, email, password)) {
+                    signUpUser(email, password);
+                }
+
             }
         });
+
+        loginTextView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                navigateToLogin();
+            }
+        });
+
     }
 
-    private void signUpUser(String email, String password){
+    private void signUpUser(String email, String password) {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
                     @Override
                     public void onComplete(@NonNull Task<AuthResult> task) {
-                        if(task.isSuccessful()){
+                        if (task.isSuccessful()) {
                             Log.d(TAG, "createUserWithEmail:success");
-                            Toast.makeText(SignupActivity.this, "Authentication success", Toast.LENGTH_SHORT).show();
-                            FirebaseUser user = mAuth.getCurrentUser();
-                        } else{
-                            Log.w(TAG, "createUserWithEmail:failure");
-                            Toast.makeText(SignupActivity.this, "Authentication failed", Toast.LENGTH_SHORT).show();
+                            FirebaseUser currentUser = mAuth.getCurrentUser();
+                            navigateToHome(currentUser);
+                        } else {
+                            Exception exception = task.getException();
+
+                            if (exception instanceof FirebaseAuthWeakPasswordException) {
+                                passwordTextField.setError("Password less than 6 characters");
+                            } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
+                                emailTextField.setError("Email badly formatted");
+                            } else if (exception instanceof FirebaseAuthUserCollisionException) {
+                                emailTextField.setError("User already exists");
+                            } else {
+                                Log.w(TAG, "createUserWithEmail:failure");
+                                Toast.makeText(SignupActivity.this, "Authentication failed",
+                                        Toast.LENGTH_SHORT).show();
+                            }
                         }
                     }
                 });
+    }
+
+    private void navigateToHome(FirebaseUser user) {
+        Intent intent = new Intent(this, HomeActivity.class);
+        intent.putExtra(getString(R.string.current_user), user);
+        startActivity(intent);
+        finish();
+    }
+
+    private void navigateToLogin() {
+        Intent intent = new Intent(this, LogInActivity.class);
+        startActivity(intent);
+    }
+
+    private boolean validateInputs(String username, String email, String password) {
+        boolean isValid = true;
+
+        if (username.isEmpty()) {
+            usernameTextField.setError("*required");
+            isValid = false;
+        } else if (username.length() > 6) {
+            usernameTextField.setError("Maximum six characters");
+            isValid = false;
+        } else {
+            usernameTextField.setError(null);
+        }
+
+        if (email.isEmpty()) {
+            emailTextField.setError("*required");
+            isValid = false;
+        } else {
+            emailTextField.setError(null);
+        }
+        if (password.isEmpty()) {
+            passwordTextField.setError("*required");
+            isValid = false;
+        } else {
+            passwordTextField.setError(null);
+        }
+
+        return isValid;
     }
 }

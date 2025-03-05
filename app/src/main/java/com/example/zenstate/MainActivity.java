@@ -37,17 +37,17 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
 
         FirebaseUser currentUser = mAuth.getCurrentUser();
+        boolean isNewUser = checkNewUser();
 
-        if(currentUser != null && checkNewUser() == false){
+        if(currentUser != null && !isNewUser){
             navigateToHome();
         }
-        else if(currentUser == null && checkNewUser() == false){
+        else if(currentUser == null && !isNewUser){
             navigateToLogin();
         }
         else{
             navigateToOnboarding();
         }
-        finish();
     }
 
     private boolean checkNewUser(){
@@ -63,15 +63,18 @@ public class MainActivity extends AppCompatActivity {
     private void navigateToOnboarding(){
         Intent intent = new Intent(this, OnboardingActivity.class);
         startActivity(intent);
+        finish();
     }
 
     private void navigateToLogin(){
         Intent intent = new Intent(this, LogInActivity.class);
         startActivity(intent);
+        finish();
     }
 
     private void navigateToHome(){
         Intent intent = new Intent(this, HomeActivity.class);
         startActivity(intent);
+        finish();
     }
 }

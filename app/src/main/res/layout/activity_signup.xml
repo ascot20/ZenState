@@ -55,11 +55,16 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:hint="Username*"
-            app:helperText="*required">
+            app:helperText="*required"
+            app:startIconDrawable="@drawable/baseline_person_24"
+            app:endIconMode="clear_text"
+            app:counterEnabled="true"
+            app:counterMaxLength="6">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:inputType="text"/>
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -69,11 +74,14 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:hint="Email*"
-            app:helperText="*required">
+            app:helperText="*required"
+            app:startIconDrawable="@drawable/baseline_email_24"
+            app:endIconMode="clear_text">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:inputType="textEmailAddress"/>
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -82,7 +90,9 @@
             android:layout_width="320dp"
             android:layout_height="wrap_content"
             android:hint="Password*"
-            app:helperText="*required">
+            app:helperText="*required"
+            app:startIconDrawable="@drawable/baseline_lock_24"
+            app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:layout_width="match_parent"
