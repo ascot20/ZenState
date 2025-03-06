@@ -79,7 +79,7 @@ public class LogInActivity extends AppCompatActivity {
                         if (task.isSuccessful()) {
                             FirebaseUser currentUser = mAuth.getCurrentUser();
                             Log.d(TAG, "signInWithEmail:success");
-                            navigateToHome(currentUser);
+                            navigateToApp(currentUser);
                         } else {
                             Exception exception = task.getException();
 
@@ -97,8 +97,8 @@ public class LogInActivity extends AppCompatActivity {
                 });
     }
 
-    private void navigateToHome(FirebaseUser user) {
-        Intent intent = new Intent(this, HomeActivity.class);
+    private void navigateToApp(FirebaseUser user) {
+        Intent intent = new Intent(this, AppActivity.class);
         intent.putExtra(getString(R.string.current_user), user);
         startActivity(intent);
         finish();

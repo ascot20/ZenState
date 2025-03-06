@@ -16,7 +16,7 @@
             android:name=".ConfigurationActivity"
             android:exported="false" />
         <activity
-            android:name=".HomeActivity"
+            android:name=".AppActivity"
             android:exported="false" />
         <activity
             android:name=".LogInActivity"
