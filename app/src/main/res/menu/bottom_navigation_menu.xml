@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/home"
+        android:id="@+id/home_nav"
         android:enabled="true"
         android:icon="@drawable/baseline_home_filled_24"
         android:title="Home" />
     <item
-        android:id="@+id/add_task"
+        android:id="@+id/add_task_nav"
         android:enabled="true"
         android:icon="@drawable/baseline_add_circle_outline_24"
         android:title="Add Task" />
     <item
-        android:id="@+id/config"
+        android:id="@+id/options_nav"
         android:enabled="true"
         android:icon="@drawable/baseline_settings_24"
         android:title="Options"

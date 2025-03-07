@@ -28,6 +28,7 @@ import com.google.firebase.auth.FirebaseUser;
 public class SignupActivity extends AppCompatActivity {
 
     private static final String TAG = "Sign Up Request";
+    private final int MAX_CHARS = 6;
     private FirebaseAuth mAuth;
     private Button signUpButton;
     private TextInputLayout usernameTextField;
@@ -123,7 +124,7 @@ public class SignupActivity extends AppCompatActivity {
         if (username.isEmpty()) {
             usernameTextField.setError("*required");
             isValid = false;
-        } else if (username.length() > 6) {
+        } else if (username.length() > MAX_CHARS) {
             usernameTextField.setError("Maximum six characters");
             isValid = false;
         } else {
