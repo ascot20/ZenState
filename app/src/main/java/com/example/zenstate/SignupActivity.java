@@ -34,6 +34,7 @@ public class SignupActivity extends AppCompatActivity {
     private TextInputLayout usernameTextField;
     private TextInputLayout emailTextField;
     private TextInputLayout passwordTextField;
+    private int startYear;
     private TextView loginTextView;
 
     @Override
