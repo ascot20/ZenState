@@ -16,8 +16,9 @@ import com.google.firebase.auth.FirebaseUser;
 public class MainActivity extends AppCompatActivity {
 
     private final boolean isFirstTimeUserDefault = true;
-
     private FirebaseAuth mAuth;
+    private NavigationHelper navigationHelper;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -30,6 +31,7 @@ public class MainActivity extends AppCompatActivity {
         });
 
         mAuth = FirebaseAuth.getInstance();
+        navigationHelper = NavigationHelper.getInstance();
     }
 
     @Override
@@ -40,13 +42,16 @@ public class MainActivity extends AppCompatActivity {
         boolean isNewUser = checkNewUser();
 
         if(currentUser != null && !isNewUser){
-            navigateToHome();
+            navigationHelper.navigateToActivity(MainActivity.this, AppActivity.class, null);
+            finish();
         }
         else if(currentUser == null && !isNewUser){
-            navigateToLogin();
+            navigationHelper.navigateToActivity(MainActivity.this, LogInActivity.class, null);
+            finish();
         }
         else{
-            navigateToOnboarding();
+            navigationHelper.navigateToActivity(MainActivity.this, OnboardingActivity.class, null);
+            finish();
         }
     }
 
@@ -54,27 +59,8 @@ public class MainActivity extends AppCompatActivity {
         SharedPreferences sharedPref =
                 getSharedPreferences(getString(R.string.preference_file_key), MODE_PRIVATE);
 
-        boolean isNewUser = sharedPref.getBoolean(getString(R.string.is_first_time_user_key),
+        return sharedPref.getBoolean(getString(R.string.is_first_time_user_key),
                 isFirstTimeUserDefault);
-
-        return isNewUser;
     }
 
-    private void navigateToOnboarding(){
-        Intent intent = new Intent(this, OnboardingActivity.class);
-        startActivity(intent);
-        finish();
-    }
-
-    private void navigateToLogin(){
-        Intent intent = new Intent(this, LogInActivity.class);
-        startActivity(intent);
-        finish();
-    }
-
-    private void navigateToHome(){
-        Intent intent = new Intent(this, AppActivity.class);
-        startActivity(intent);
-        finish();
-    }
 }

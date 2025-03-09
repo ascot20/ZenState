@@ -1,41 +1,36 @@
 package com.example.zenstate;
 
-import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.auth.AuthResult;
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.Calendar;
+
 public class SignupActivity extends AppCompatActivity {
 
-    private static final String TAG = "Sign Up Request";
     private final int MAX_CHARS = 6;
-    private FirebaseAuth mAuth;
     private Button signUpButton;
     private TextInputLayout usernameTextField;
     private TextInputLayout emailTextField;
     private TextInputLayout passwordTextField;
-    private int startYear;
     private TextView loginTextView;
+    private NavigationHelper navigationHelper;
+    private AuthHelper authHelper;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,7 +43,9 @@ public class SignupActivity extends AppCompatActivity {
             return insets;
         });
 
-        mAuth = FirebaseAuth.getInstance();
+        navigationHelper = NavigationHelper.getInstance();
+        authHelper = AuthHelper.getInstance();
+        databaseHelper = DatabaseHelper.getInstance();
 
         usernameTextField = findViewById(R.id.username_textfield);
         emailTextField = findViewById(R.id.email_textfield);
@@ -64,7 +61,34 @@ public class SignupActivity extends AppCompatActivity {
                 String password = passwordTextField.getEditText().getText().toString();
 
                 if (validateInputs(username, email, password)) {
-                    signUpUser(email, password);
+                    authHelper.signUpUser(email, password, new AuthCallback() {
+                        @Override
+                        public void onSuccess(FirebaseUser user) {
+                            //save new user to database
+                            int startYear = Calendar.getInstance().get(Calendar.YEAR);
+                            User newUser = new User(username, email, startYear);
+                            databaseHelper.saveUserToDB(newUser);
+
+                            navigationHelper.navigateToActivity(SignupActivity.this,
+                                    AppActivity.class, null);
+                            finish();
+                        }
+
+                        @Override
+                        public void onFailure(Exception e) {
+                            if (e instanceof FirebaseAuthWeakPasswordException) {
+                                passwordTextField.setError("Password must be more than 6 " +
+                                        "characters");
+                            } else if (e instanceof FirebaseAuthInvalidCredentialsException) {
+                                emailTextField.setError("Email badly formatted");
+                            } else if (e instanceof FirebaseAuthUserCollisionException) {
+                                emailTextField.setError("User already exists");
+                            } else {
+                                Toast.makeText(SignupActivity.this, "Authentication failed",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
                 }
 
             }
@@ -73,50 +97,10 @@ public class SignupActivity extends AppCompatActivity {
         loginTextView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                navigateToLogin();
+                navigationHelper.navigateToActivity(SignupActivity.this, LogInActivity.class, null);
             }
         });
 
-    }
-
-    private void signUpUser(String email, String password) {
-        mAuth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-                            Log.d(TAG, "createUserWithEmail:success");
-                            FirebaseUser currentUser = mAuth.getCurrentUser();
-                            navigateToApp(currentUser);
-                        } else {
-                            Exception exception = task.getException();
-
-                            if (exception instanceof FirebaseAuthWeakPasswordException) {
-                                passwordTextField.setError("Password less than 6 characters");
-                            } else if (exception instanceof FirebaseAuthInvalidCredentialsException) {
-                                emailTextField.setError("Email badly formatted");
-                            } else if (exception instanceof FirebaseAuthUserCollisionException) {
-                                emailTextField.setError("User already exists");
-                            } else {
-                                Log.w(TAG, "createUserWithEmail:failure");
-                                Toast.makeText(SignupActivity.this, "Authentication failed",
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        }
-                    }
-                });
-    }
-
-    private void navigateToApp(FirebaseUser user) {
-        Intent intent = new Intent(this, AppActivity.class);
-        intent.putExtra(getString(R.string.current_user), user);
-        startActivity(intent);
-        finish();
-    }
-
-    private void navigateToLogin() {
-        Intent intent = new Intent(this, LogInActivity.class);
-        startActivity(intent);
     }
 
     private boolean validateInputs(String username, String email, String password) {

@@ -1,7 +1,6 @@
 package com.example.zenstate;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
@@ -13,7 +12,8 @@ import android.view.ViewGroup;
 import android.widget.Button;
 
 public class OnboardingThirdFragment extends Fragment {
-    private final boolean IS_NEW_USER = false;
+
+    private NavigationHelper navigationHelper;
 
     public OnboardingThirdFragment() {
         // Required empty public constructor
@@ -23,6 +23,7 @@ public class OnboardingThirdFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        navigationHelper = NavigationHelper.getInstance();
     }
 
     @Override
@@ -36,7 +37,8 @@ public class OnboardingThirdFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 writeToSharedPreferences();
-                navigateToSignup();
+                navigationHelper.navigateToActivity(getContext(), SignupActivity.class, null);
+                getActivity().finish();
             }
         });
         return view;
@@ -46,13 +48,8 @@ public class OnboardingThirdFragment extends Fragment {
         SharedPreferences sharedPref =
                 getActivity().getSharedPreferences(getString(R.string.preference_file_key), Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPref.edit();
-        editor.putBoolean(getString(R.string.is_first_time_user_key), IS_NEW_USER);
+        boolean isNewUser = false;
+        editor.putBoolean(getString(R.string.is_first_time_user_key), isNewUser);
         editor.apply();
-    }
-
-    private void navigateToSignup(){
-        Intent intent = new Intent(getActivity(), SignupActivity.class);
-        startActivity(intent);
-        getActivity().finish();
     }
 }

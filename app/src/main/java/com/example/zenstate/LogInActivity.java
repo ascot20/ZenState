@@ -1,6 +1,5 @@
 package com.example.zenstate;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -9,28 +8,24 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.Task;
 import com.google.android.material.textfield.TextInputLayout;
-import com.google.firebase.auth.AuthResult;
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseUser;
 
 public class LogInActivity extends AppCompatActivity {
 
-    private final String TAG = "Sign In Request";
+    private final String TAG = "LogInActivity";
     private TextInputLayout emailTextField;
     private TextInputLayout passwordTextField;
     private Button loginButton;
     private TextView signupTextView;
-    private FirebaseAuth mAuth;
+    private NavigationHelper navigationHelper;
+    private AuthHelper authHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +38,8 @@ public class LogInActivity extends AppCompatActivity {
             return insets;
         });
 
-        mAuth = FirebaseAuth.getInstance();
+        navigationHelper = NavigationHelper.getInstance();
+        authHelper = AuthHelper.getInstance();
 
         emailTextField = findViewById(R.id.email_textfield);
         passwordTextField = findViewById(R.id.password_textfield);
@@ -57,7 +53,25 @@ public class LogInActivity extends AppCompatActivity {
                 String password = passwordTextField.getEditText().getText().toString();
 
                 if (validateInputs(email, password)) {
-                    loginUser(email, password);
+                    authHelper.loginUser(email, password, new AuthCallback() {
+                        @Override
+                        public void onSuccess(FirebaseUser user) {
+                            navigationHelper.navigateToActivity(LogInActivity.this,
+                                    AppActivity.class, null);
+                            finish();
+                        }
+
+                        @Override
+                        public void onFailure(Exception e) {
+                            if (e instanceof FirebaseAuthInvalidCredentialsException) {
+                                passwordTextField.setError("User does not exist or incorrect " +
+                                        "password");
+                            } else {
+                                Toast.makeText(LogInActivity.this, e.getMessage(),
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                    });
                 }
             }
         });
@@ -65,48 +79,10 @@ public class LogInActivity extends AppCompatActivity {
         signupTextView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                navigateToSignup();
+                navigationHelper.navigateToActivity(LogInActivity.this, SignupActivity.class, null);
             }
         });
 
-    }
-
-    private void loginUser(String email, String password) {
-        mAuth.signInWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this, new OnCompleteListener<AuthResult>() {
-                    @Override
-                    public void onComplete(@NonNull Task<AuthResult> task) {
-                        if (task.isSuccessful()) {
-                            FirebaseUser currentUser = mAuth.getCurrentUser();
-                            Log.d(TAG, "signInWithEmail:success");
-                            navigateToApp(currentUser);
-                        } else {
-                            Exception exception = task.getException();
-
-                            if (exception instanceof FirebaseAuthInvalidCredentialsException) {
-                                passwordTextField.setError("User does not exist or incorrect " +
-                                        "password");
-                            } else {
-                                Log.w(TAG, "signInWithEmail:failure");
-                                Toast.makeText(LogInActivity.this, exception.getMessage(),
-                                        Toast.LENGTH_SHORT).show();
-                            }
-                        }
-
-                    }
-                });
-    }
-
-    private void navigateToApp(FirebaseUser user) {
-        Intent intent = new Intent(this, AppActivity.class);
-        intent.putExtra(getString(R.string.current_user), user);
-        startActivity(intent);
-        finish();
-    }
-
-    private void navigateToSignup() {
-        Intent intent = new Intent(this, SignupActivity.class);
-        startActivity(intent);
     }
 
     private boolean validateInputs(String email, String password) {

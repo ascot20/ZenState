@@ -3,12 +3,10 @@ package com.example.zenstate;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -18,7 +16,8 @@ public class AppActivity extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
     private BottomNavigationView bottomNavigationView;
-    MaterialToolbar topAppBar;
+    private MaterialToolbar topAppBar;
+    private NavigationHelper navigationHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,27 +25,29 @@ public class AppActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_app);
 
+        mAuth = FirebaseAuth.getInstance();
+        navigationHelper = NavigationHelper.getInstance();
+
         if(savedInstanceState == null){
-            getSupportFragmentManager().beginTransaction()
-                    .setReorderingAllowed(true)
-                    .replace(R.id.app_fragment_container_view, new HomeFragment())
-                    .commit();
+            navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(), R.id.app_fragment_container_view, false);
         }
 
-        mAuth = FirebaseAuth.getInstance();
         bottomNavigationView = findViewById(R.id.bottom_navigation);
         topAppBar = findViewById(R.id.top_app_bar);
 
         topAppBar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                getSupportFragmentManager().beginTransaction()
-                        .setReorderingAllowed(true)
-                        .replace(R.id.app_fragment_container_view, new HomeFragment())
-                        .commit();
+                navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(), R.id.app_fragment_container_view,false);
             }
         });
 
+        topAppBar.setOnMenuItemClickListener(item -> {
+            if(item.getItemId() == R.id.profile){
+                signOutUser();
+            }
+            return true;
+        });
         handleBottomNavigation(bottomNavigationView);
     }
 
@@ -69,10 +70,7 @@ public class AppActivity extends AppCompatActivity {
             }
 
             if(selectedFragment != null){
-                getSupportFragmentManager().beginTransaction()
-                        .setReorderingAllowed(true)
-                        .replace(R.id.app_fragment_container_view, selectedFragment)
-                        .commit();
+                navigationHelper.replaceFragment(getSupportFragmentManager(), selectedFragment, R.id.app_fragment_container_view, false);
             }
             return true;
         });

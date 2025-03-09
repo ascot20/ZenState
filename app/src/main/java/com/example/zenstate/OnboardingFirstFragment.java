@@ -3,6 +3,7 @@ package com.example.zenstate;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,6 +11,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 
 public class OnboardingFirstFragment extends Fragment {
+    private NavigationHelper navigationHelper;
 
     public OnboardingFirstFragment() {
         // Required empty public constructor
@@ -19,6 +21,7 @@ public class OnboardingFirstFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        navigationHelper = NavigationHelper.getInstance();
     }
 
     @Override
@@ -31,12 +34,11 @@ public class OnboardingFirstFragment extends Fragment {
         nextButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                getParentFragmentManager().beginTransaction()
-                        .replace(R.id.onboarding_fragment_container_view,
-                                OnboardingSecondFragment.class, null)
-                        .setReorderingAllowed(true)
-                        .addToBackStack(null)
-                        .commit();
+                FragmentManager fragmentManager = getParentFragmentManager();
+                Fragment fragment = new OnboardingSecondFragment();
+
+                navigationHelper.replaceFragment(fragmentManager,fragment,
+                        R.id.onboarding_fragment_container_view,true);
             }
         });
 

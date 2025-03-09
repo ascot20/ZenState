@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
@@ -38,6 +39,8 @@ public class HomeFragment extends Fragment {
 
         MaterialToolbar topAppBar = requireActivity().findViewById(R.id.top_app_bar);
         topAppBar.setTitle("Home");
+
+        TextView userGreetingTV = view.findViewById(R.id.user_greeting_tv);
 
         createStreakView(view);
         createMonthsView(view);
