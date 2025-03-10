@@ -1,13 +1,12 @@
 package com.example.zenstate;
 
-import java.time.LocalDate;
-import java.util.HashMap;
+import java.util.Map;
 
 public class Streak {
     private String date;
     private int offTimeMinutes;
     private int TotalDuration;
-    private HashMap<String, Boolean> tasks;
+    private Map<String, Boolean> tasks;
 
     public Streak(){}
 
@@ -35,11 +34,11 @@ public class Streak {
         TotalDuration = totalDuration;
     }
 
-    public HashMap<String, Boolean> getTasks() {
+    public Map<String, Boolean> getTasks() {
         return tasks;
     }
 
-    public void setTasks(HashMap<String, Boolean> tasks) {
+    public void setTasks(Map<String, Boolean> tasks) {
         this.tasks = tasks;
     }
 }

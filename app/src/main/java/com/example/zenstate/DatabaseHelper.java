@@ -4,8 +4,10 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -31,11 +33,12 @@ public class DatabaseHelper {
 
     public void saveUserToDB(User user){
         db.collection(COLLECTION_REF)
-                .add(user)
-                .addOnSuccessListener(new OnSuccessListener<DocumentReference>() {
+                .document(user.getUserID())
+                .set(user)
+                .addOnSuccessListener(new OnSuccessListener<Void>() {
                     @Override
-                    public void onSuccess(DocumentReference documentReference) {
-                        Log.d(TAG, "DocumentSnapshot added with ID: " + documentReference.getId());
+                    public void onSuccess(Void avoid) {
+                        Log.d(TAG, "DocumentSnapshot added with ID: ");
                     }
                 })
                 .addOnFailureListener(new OnFailureListener() {
@@ -46,23 +49,23 @@ public class DatabaseHelper {
                 });
     }
 
-    public void getUserFromDB(String userId, UserCallBack userCallBack){
+    public void getUserFromDB(String userId, DatabaseCallback callBack){
         db.collection(COLLECTION_REF)
                 .document(userId)
                 .get()
-                .addOnSuccessListener(new OnSuccessListener<DocumentSnapshot>() {
+                .addOnCompleteListener(new OnCompleteListener<DocumentSnapshot>() {
                     @Override
-                    public void onSuccess(DocumentSnapshot documentSnapshot) {
-                        Log.d(TAG, "DocumentSnap retrieved successfully");
-                        User user = documentSnapshot.toObject(User.class);
-                        userCallBack.onCallBack(user);
-                    }
-                })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        Log.w(TAG, "Error retrieving document", e);
-                        userCallBack.onCallBack(null);
+                    public void onComplete(@NonNull Task<DocumentSnapshot> task) {
+                        if(task.isSuccessful()){
+                            Log.d(TAG, "DocumentSnap retrieved successfully");
+                            User user = task.getResult().toObject(User.class);
+                            callBack.onSuccess(user);
+                        }else{
+                            Exception e = task.getException();
+                            Log.w(TAG, "Error retrieving document", e);
+
+                            callBack.onFailure(e);
+                        }
                     }
                 });
     }

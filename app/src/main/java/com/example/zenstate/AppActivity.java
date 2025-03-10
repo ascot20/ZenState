@@ -10,14 +10,13 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.firebase.auth.FirebaseAuth;
 
 public class AppActivity extends AppCompatActivity {
 
-    private FirebaseAuth mAuth;
     private BottomNavigationView bottomNavigationView;
     private MaterialToolbar topAppBar;
     private NavigationHelper navigationHelper;
+    private AuthHelper authHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,7 +24,7 @@ public class AppActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_app);
 
-        mAuth = FirebaseAuth.getInstance();
+        authHelper = AuthHelper.getInstance();
         navigationHelper = NavigationHelper.getInstance();
 
         if(savedInstanceState == null){
@@ -44,17 +43,14 @@ public class AppActivity extends AppCompatActivity {
 
         topAppBar.setOnMenuItemClickListener(item -> {
             if(item.getItemId() == R.id.profile){
-                signOutUser();
+                authHelper.signOutUser();
+                navigationHelper.navigateToActivity(this, LogInActivity.class, null);
             }
             return true;
         });
         handleBottomNavigation(bottomNavigationView);
     }
 
-    private void signOutUser() {
-        mAuth.signOut();
-        navigateToLogin();
-    }
 
     private void handleBottomNavigation(BottomNavigationView bottomNavigationView){
         bottomNavigationView.setOnItemSelectedListener(item ->{

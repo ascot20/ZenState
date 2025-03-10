@@ -22,7 +22,7 @@ import java.util.Calendar;
 
 public class SignupActivity extends AppCompatActivity {
 
-    private final int MAX_CHARS = 6;
+    private final int MAX_CHARS = 10;
     private Button signUpButton;
     private TextInputLayout usernameTextField;
     private TextInputLayout emailTextField;
@@ -66,7 +66,7 @@ public class SignupActivity extends AppCompatActivity {
                         public void onSuccess(FirebaseUser user) {
                             //save new user to database
                             int startYear = Calendar.getInstance().get(Calendar.YEAR);
-                            User newUser = new User(username, email, startYear);
+                            User newUser = new User(user.getUid(), username, email, startYear);
                             databaseHelper.saveUserToDB(newUser);
 
                             navigationHelper.navigateToActivity(SignupActivity.this,
@@ -110,7 +110,7 @@ public class SignupActivity extends AppCompatActivity {
             usernameTextField.setError("*required");
             isValid = false;
         } else if (username.length() > MAX_CHARS) {
-            usernameTextField.setError("Maximum six characters");
+            usernameTextField.setError("Maximum ten characters");
             isValid = false;
         } else {
             usernameTextField.setError(null);
