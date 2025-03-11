@@ -32,6 +32,7 @@ public class DatabaseHelper {
     }
 
     public void saveUserToDB(User user){
+
         db.collection(COLLECTION_REF)
                 .document(user.getUserID())
                 .set(user)
@@ -48,6 +49,7 @@ public class DatabaseHelper {
                     }
                 });
     }
+
 
     public void getUserFromDB(String userId, DatabaseCallback callBack){
         db.collection(COLLECTION_REF)

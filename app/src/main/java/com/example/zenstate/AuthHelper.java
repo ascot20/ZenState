@@ -15,6 +15,7 @@ public class AuthHelper {
     private static final String TAG = "AuthHelper";
     private FirebaseAuth mAuth;
     private static AuthHelper instance;
+    private User currentUser;
 
     private AuthHelper() {
         mAuth = FirebaseAuth.getInstance();
@@ -26,6 +27,36 @@ public class AuthHelper {
         }
         return instance;
     }
+
+    public String getCurrentUserId(){
+        return mAuth.getCurrentUser() != null? mAuth.getCurrentUser().getUid():null;
+    }
+
+    public void loadUserFromDB(DatabaseCallback callback){
+        if(currentUser != null){
+            callback.onSuccess(currentUser);
+            return;
+        }
+
+        String userId = getCurrentUserId();
+
+        if(userId != null){
+            DatabaseHelper.getInstance().getUserFromDB(userId, new DatabaseCallback() {
+                @Override
+                public void onSuccess(User user) {
+                    currentUser = user;
+                    callback.onSuccess(user);
+                }
+
+                @Override
+                public void onFailure(Exception e) {
+                    Log.w(TAG,"could not load user", e);
+                    callback.onFailure(e);
+                }
+            });
+        }
+    }
+
 
     public void signUpUser(String email, String password, AuthCallback callback) {
         mAuth.createUserWithEmailAndPassword(email, password)
@@ -72,8 +103,8 @@ public class AuthHelper {
         Log.d(TAG, "User sign out success");
     }
 
-    public FirebaseUser getCurrentUser(){
-        return mAuth.getCurrentUser();
+    public User getCurrentUser(){
+        return currentUser;
     }
 
     public void deleteUser(AuthCallback callback){

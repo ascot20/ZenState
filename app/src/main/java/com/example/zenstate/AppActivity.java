@@ -1,6 +1,5 @@
 package com.example.zenstate;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
@@ -17,6 +16,7 @@ public class AppActivity extends AppCompatActivity {
     private MaterialToolbar topAppBar;
     private NavigationHelper navigationHelper;
     private AuthHelper authHelper;
+    private DatabaseHelper databaseHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -26,9 +26,12 @@ public class AppActivity extends AppCompatActivity {
 
         authHelper = AuthHelper.getInstance();
         navigationHelper = NavigationHelper.getInstance();
+        databaseHelper = DatabaseHelper.getInstance();
 
-        if(savedInstanceState == null){
-            navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(), R.id.app_fragment_container_view, false);
+
+        if (savedInstanceState == null) {
+            navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(),
+                    R.id.app_fragment_container_view, false);
         }
 
         bottomNavigationView = findViewById(R.id.bottom_navigation);
@@ -37,45 +40,50 @@ public class AppActivity extends AppCompatActivity {
         topAppBar.setNavigationOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(), R.id.app_fragment_container_view,false);
+                navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(),
+                        R.id.app_fragment_container_view, false);
             }
         });
 
         topAppBar.setOnMenuItemClickListener(item -> {
-            if(item.getItemId() == R.id.profile){
+            if (item.getItemId() == R.id.profile) {
                 authHelper.signOutUser();
-                navigationHelper.navigateToActivity(this, LogInActivity.class, null);
+                navigationHelper.navigateToActivity(AppActivity.this, LogInActivity.class
+                        , null);
             }
             return true;
         });
+
         handleBottomNavigation(bottomNavigationView);
     }
 
-
-    private void handleBottomNavigation(BottomNavigationView bottomNavigationView){
-        bottomNavigationView.setOnItemSelectedListener(item ->{
-            Fragment selectedFragment = null;
-            int itemId = item.getItemId();
-
-            if(itemId == R.id.home_nav){
-                selectedFragment = new HomeFragment();
-            }else if(itemId == R.id.add_task_nav){
-                selectedFragment = new AddTaskFragment();
-            }else if (itemId == R.id.options_nav){
-                selectedFragment = new OptionsFragment();
-            }
-
-            if(selectedFragment != null){
-                navigationHelper.replaceFragment(getSupportFragmentManager(), selectedFragment, R.id.app_fragment_container_view, false);
-            }
-            return true;
-        });
-    }
-    private void navigateToLogin() {
-        Intent intent = new Intent(this, LogInActivity.class);
-        startActivity(intent);
-        finish();
+    @Override
+    protected void onStop() {
+        super.onStop();
+        User user = authHelper.getCurrentUser();
+        if(user != null){
+            databaseHelper.saveUserToDB(user);
+        }
     }
 
+    private void handleBottomNavigation(BottomNavigationView bottomNavigationView) {
+    bottomNavigationView.setOnItemSelectedListener(item -> {
+        Fragment selectedFragment = null;
+        int itemId = item.getItemId();
 
+        if (itemId == R.id.home_nav) {
+            selectedFragment = new HomeFragment();
+        } else if (itemId == R.id.add_task_nav) {
+            selectedFragment = new AddTaskFragment();
+        } else if (itemId == R.id.options_nav) {
+            selectedFragment = new OptionsFragment();
+        }
+
+        if (selectedFragment != null) {
+            navigationHelper.replaceFragment(getSupportFragmentManager(), selectedFragment,
+                    R.id.app_fragment_container_view, false);
+        }
+        return true;
+    });
+}
 }

@@ -12,12 +12,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
-import com.google.firebase.auth.FirebaseUser;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -25,7 +24,7 @@ import java.util.List;
 public class HomeFragment extends Fragment {
     private DatabaseHelper databaseHelper;
     private AuthHelper authHelper;
-    private User userData;
+    private User loadedUser;
 
     public HomeFragment() {
         // Required empty public constructor
@@ -37,6 +36,7 @@ public class HomeFragment extends Fragment {
 
         authHelper = AuthHelper.getInstance();
         databaseHelper = DatabaseHelper.getInstance();
+
     }
 
     @Override
@@ -50,20 +50,22 @@ public class HomeFragment extends Fragment {
         TextView userGreetingTV = view.findViewById(R.id.user_greeting_tv);
         MaterialAutoCompleteTextView yearDropDownMenu = view.findViewById(R.id.year_menu);
 
-        FirebaseUser currentUser = authHelper.getCurrentUser();
-        String userId = currentUser.getUid();
 
-        databaseHelper.getUserFromDB(userId, new DatabaseCallback() {
+        topAppBar.setTitle("Home");
+        createMonthsView(view);
+
+        authHelper.loadUserFromDB(new DatabaseCallback() {
             @Override
             public void onSuccess(User user) {
-                userData = user;
-                userGreetingTV.setText("Hi " + userData.getUsername());
+                loadedUser = user;
+                userGreetingTV.setText("Hi " + loadedUser.getUsername());
 
-                List<String> yearKeys = new ArrayList<>(userData.getYearStreaks().keySet());
+                List<String> yearKeys = new ArrayList<>(loadedUser.getYearStreaks().keySet());
                 yearDropDownMenu.setSimpleItems(yearKeys.toArray(new String[0]));
                 yearDropDownMenu.setText(yearKeys.get(0), false);
 
                 createStreakView(view, yearKeys.get(0));
+                loadTasksForToday(view, yearKeys.get(0));
 
                 yearDropDownMenu.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                     @Override
@@ -79,21 +81,18 @@ public class HomeFragment extends Fragment {
 
                     }
                 });
-
-                createMonthsView(view);
             }
 
             @Override
             public void onFailure(Exception e) {
-                Toast.makeText(getContext(), "Error getting data", Toast.LENGTH_SHORT).show();
+
             }
         });
 
 
-        topAppBar.setTitle("Home");
-
         return view;
     }
+
 
     private void createMonthsView(View view) {
         RecyclerView monthsRecyclerView = view.findViewById(R.id.months_recycler_view);
@@ -110,9 +109,32 @@ public class HomeFragment extends Fragment {
         RecyclerView streakRecyclerView = view.findViewById(R.id.streak_recycler_view);
         streakRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 25));
 
-        List<Streak> streaks = userData.getYearStreaks().get(selectedYear);
+        List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
         StreakAdapter streakAdapter = new StreakAdapter(streaks);
 
         streakRecyclerView.setAdapter(streakAdapter);
+    }
+
+    private void loadTasksForToday(View view, String selectedYear) {
+        RecyclerView taskRecyclerView = view.findViewById(R.id.tasks_recycler_view);
+        taskRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+
+        String todayDate = LocalDate.now().toString();
+        List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
+        Streak todayStreak = null;
+
+        for (Streak streak : streaks) {
+            if (streak.getDate().equals(todayDate)) {
+                todayStreak = streak;
+                break;
+            }
+        }
+
+        if (todayStreak != null && todayStreak.getTasks() != null) {
+            TaskAdapter taskAdapter = new TaskAdapter(todayStreak, selectedYear);
+            taskRecyclerView.setAdapter(taskAdapter);
+        }
+
+
     }
 }

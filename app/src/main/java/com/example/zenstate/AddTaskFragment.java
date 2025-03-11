@@ -9,9 +9,11 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.datepicker.MaterialDatePicker;
 
 public class AddTaskFragment extends Fragment {
-
+    private AuthHelper authHelper;
+    private User user;
     public AddTaskFragment() {
         // Required empty public constructor
     }
@@ -19,6 +21,8 @@ public class AddTaskFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+
 
     }
 
@@ -29,6 +33,7 @@ public class AddTaskFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_add_task, container, false);
         MaterialToolbar topAppBar = requireActivity().findViewById(R.id.top_app_bar);
         topAppBar.setTitle("Add Task");
+        MaterialDatePicker.Builder.datePicker().setSelection(MaterialDatePicker.todayInUtcMilliseconds());
         return view;
     }
 }
