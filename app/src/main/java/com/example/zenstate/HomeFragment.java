@@ -17,6 +17,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -25,6 +26,8 @@ public class HomeFragment extends Fragment {
     private DatabaseHelper databaseHelper;
     private AuthHelper authHelper;
     private User loadedUser;
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
 
     public HomeFragment() {
         // Required empty public constructor
@@ -119,12 +122,12 @@ public class HomeFragment extends Fragment {
         RecyclerView taskRecyclerView = view.findViewById(R.id.tasks_recycler_view);
         taskRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        String todayDate = LocalDate.now().toString();
+        LocalDate todayDate = LocalDate.now();
         List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
         Streak todayStreak = null;
 
         for (Streak streak : streaks) {
-            if (streak.getDate().equals(todayDate)) {
+            if (streak.getDate().equals(todayDate.format(DATE_FORMAT))) {
                 todayStreak = streak;
                 break;
             }
@@ -134,7 +137,5 @@ public class HomeFragment extends Fragment {
             TaskAdapter taskAdapter = new TaskAdapter(todayStreak, selectedYear);
             taskRecyclerView.setAdapter(taskAdapter);
         }
-
-
     }
 }

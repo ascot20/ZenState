@@ -19,7 +19,6 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
     private List<Map.Entry<String, Boolean>> tasksList;
     private Streak streak;
     private String selectedYear;
-    private DatabaseHelper databaseHelper;
     private AuthHelper authHelper;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
@@ -57,16 +56,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
         holder.taskCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                authHelper = AuthHelper.getInstance();
-                User user = authHelper.getCurrentUser();
-
-                if (user != null) {
-                    List<Streak> streaks = user.getYearStreaks().get(selectedYear);
-                    if (streaks != null) {
-                        streak.getTasks().put(task.getKey(), isChecked);
-                    }
-
-                }
+                streak.getTasks().put(task.getKey(), isChecked);
 
             }
         });
