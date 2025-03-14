@@ -15,9 +15,9 @@ import com.google.firebase.auth.FirebaseUser;
 
 public class MainActivity extends AppCompatActivity {
 
-    private final boolean isFirstTimeUserDefault = true;
     private FirebaseAuth mAuth;
     private NavigationHelper navigationHelper;
+    private ZenStatePreferences zenStatePrefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,6 +32,7 @@ public class MainActivity extends AppCompatActivity {
 
         mAuth = FirebaseAuth.getInstance();
         navigationHelper = NavigationHelper.getInstance();
+        zenStatePrefs = new ZenStatePreferences(this);
     }
 
     @Override
@@ -39,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
         super.onStart();
 
         FirebaseUser currentUser = mAuth.getCurrentUser();
-        boolean isNewUser = checkNewUser();
+        boolean isNewUser = zenStatePrefs.getIsNewUser();
 
         if(currentUser != null && !isNewUser){
             navigationHelper.navigateToActivity(MainActivity.this, AppActivity.class, null);
@@ -54,13 +55,4 @@ public class MainActivity extends AppCompatActivity {
             finish();
         }
     }
-
-    private boolean checkNewUser(){
-        SharedPreferences sharedPref =
-                getSharedPreferences(getString(R.string.preference_file_key), MODE_PRIVATE);
-
-        return sharedPref.getBoolean(getString(R.string.is_first_time_user_key),
-                isFirstTimeUserDefault);
-    }
-
 }
