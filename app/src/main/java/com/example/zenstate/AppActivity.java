@@ -50,6 +50,7 @@ public class AppActivity extends AppCompatActivity {
             public void onClick(View v) {
                 navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(),
                         R.id.app_fragment_container_view, false);
+                bottomNavigationView.setSelectedItemId(R.id.home_nav);
             }
         });
 

@@ -2,6 +2,7 @@ package com.example.zenstate;
 
 import android.util.ArrayMap;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -10,8 +11,6 @@ public class User {
     private String username;
     private String email;
     private int startYear;
-    private int zenTimeStart;
-    private int zenTimeEnd;
     private Map<String, List<Streak>> yearStreaks;
 
     public User(){}
@@ -40,22 +39,6 @@ public class User {
 
     public void setStartYear(int startYear) {
         this.startYear = startYear;
-    }
-
-    public int getZenTimeStart() {
-        return zenTimeStart;
-    }
-
-    public void setZenTimeStart(int zenTimeStart) {
-        this.zenTimeStart = zenTimeStart;
-    }
-
-    public int getZenTimeEnd() {
-        return zenTimeEnd;
-    }
-
-    public void setZenTimeEnd(int zenTimeEnd) {
-        this.zenTimeEnd = zenTimeEnd;
     }
 
     public Map<String, List<Streak>> getYearStreaks() {

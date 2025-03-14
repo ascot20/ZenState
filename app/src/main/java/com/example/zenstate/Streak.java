@@ -1,5 +1,7 @@
 package com.example.zenstate;
 
+import android.util.ArrayMap;
+
 import java.util.Map;
 
 public class Streak {
@@ -12,6 +14,7 @@ public class Streak {
 
     public Streak(String date){
         this.date = date;
+        this.tasks = new ArrayMap<>();
     }
 
     public String getDate() {
@@ -41,4 +44,5 @@ public class Streak {
     public void setTasks(Map<String, Boolean> tasks) {
         this.tasks = tasks;
     }
+
 }

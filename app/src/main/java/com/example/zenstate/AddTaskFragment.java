@@ -3,18 +3,23 @@ package com.example.zenstate;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.util.ArrayMap;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.datepicker.CalendarConstraints;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.datepicker.MaterialPickerOnPositiveButtonClickListener;
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -23,12 +28,19 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class AddTaskFragment extends Fragment {
     private AuthHelper authHelper;
     private User loadedUser;
     private final String TAG = "DATE_PICKER";
     private TextInputEditText dateEditText;
+    private TextInputEditText taskEditText;
+    private ExtendedFloatingActionButton addTaskFAB;
+    private String selectedDate;
+    private Streak streakForDate;
+    private AddTaskAdapter addTaskAdapter;
+    private TextView noTaskTV;
     private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy",
             Locale.getDefault());
 
@@ -49,14 +61,21 @@ public class AddTaskFragment extends Fragment {
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_add_task, container, false);
+
         MaterialToolbar topAppBar = requireActivity().findViewById(R.id.top_app_bar);
         TextInputLayout dateLayout = view.findViewById(R.id.date_layout);
         dateEditText = view.findViewById(R.id.date_edit_text);
-
+        taskEditText = view.findViewById(R.id.task_input_edit_text);
+        addTaskFAB = view.findViewById(R.id.add_button_extended_fab);
+        noTaskTV = view.findViewById(R.id.add_some_tasks_text_view);
+        selectedDate = DATE_FORMAT.format(new Date());
 
         topAppBar.setTitle("Add Task");
-        dateEditText.setText(DATE_FORMAT.format(new Date()));
-        showTasksForDate(view, DATE_FORMAT.format(new Date()));
+        topAppBar.setTitleTextAppearance(getContext(), R.style.ToolbarTitleStyle);
+        topAppBar.setNavigationIcon(R.drawable.baseline_arrow_back_24);
+        topAppBar.setTitleCentered(true);
+        dateEditText.setText(selectedDate);
+        showTasksForDate(view, selectedDate);
 
         dateLayout.setEndIconOnClickListener(new View.OnClickListener() {
             @Override
@@ -69,6 +88,15 @@ public class AddTaskFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 showDatePicker(view);
+            }
+        });
+
+        addTaskFAB.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String taskToAdd = taskEditText.getText().toString();
+                addTask(taskToAdd);
+                taskEditText.setText("");
             }
         });
 
@@ -89,7 +117,7 @@ public class AddTaskFragment extends Fragment {
                 .setEnd(maxDate)
                 .build();
 
-        MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
+        MaterialDatePicker datePicker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText("Select Date")
                 .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
                 .setCalendarConstraints(constraints)
@@ -100,8 +128,9 @@ public class AddTaskFragment extends Fragment {
         datePicker.addOnPositiveButtonClickListener(new MaterialPickerOnPositiveButtonClickListener<Long>() {
             @Override
             public void onPositiveButtonClick(Long selection) {
-                dateEditText.setText(DATE_FORMAT.format(new Date(selection)));
-                showTasksForDate(view, DATE_FORMAT.format(new Date(selection)));
+                selectedDate = DATE_FORMAT.format(selection);
+                dateEditText.setText(selectedDate);
+                showTasksForDate(view, selectedDate);
             }
         });
     }
@@ -109,12 +138,10 @@ public class AddTaskFragment extends Fragment {
     private void showTasksForDate(View view, String date) {
         String selectedYear = date.substring(6);
         List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
-        Streak selectedStreak = null;
 
         for (Streak streak : streaks) {
             if (streak.getDate().equals(date)) {
-                selectedStreak = streak;
-                ;
+                streakForDate = streak;
                 break;
             }
         }
@@ -122,10 +149,32 @@ public class AddTaskFragment extends Fragment {
         RecyclerView addTaskRecyclerView = view.findViewById(R.id.add_tasks_recycler_view);
         addTaskRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(getContext(),
+                DividerItemDecoration.VERTICAL);
+        addTaskRecyclerView.addItemDecoration(dividerItemDecoration);
 
-        AddTaskAdapter addTaskAdapter = new AddTaskAdapter(selectedStreak, selectedYear);
-        addTaskRecyclerView.setAdapter(addTaskAdapter);
+        if (streakForDate != null && streakForDate.getTasks() != null && !streakForDate.getTasks().isEmpty()) {
+            addTaskAdapter = new AddTaskAdapter(streakForDate, selectedYear);
+            addTaskRecyclerView.setAdapter(addTaskAdapter);
+            noTaskTV.setVisibility(View.GONE);
+        }else{
+            addTaskRecyclerView.setAdapter(null);
+            noTaskTV.setVisibility(View.VISIBLE);
+        }
+    }
 
+    public void addTask(String task) {
+        if (!task.isEmpty() && task != null) {
+            streakForDate.getTasks().put(task, false);
 
+            if(addTaskAdapter != null){
+                addTaskAdapter.updateTaskList(streakForDate.getTasks());
+                addTaskAdapter.notifyDataSetChanged();
+            } else{
+                showTasksForDate(getView(), selectedDate);
+            }
+
+            Toast.makeText(getContext(), "Task added successfully", Toast.LENGTH_SHORT).show();
+        }
     }
 }

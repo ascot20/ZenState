@@ -20,12 +20,13 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/task_input"
-                android:layout_width="320dp"
+                android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:hint="Add task">
 
                 <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/task_input_edit_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="text" />
@@ -33,7 +34,7 @@
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/date_layout"
-                android:layout_width="320dp"
+                android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:hint="Date"
                 app:endIconDrawable="@drawable/baseline_calendar_today_24"
@@ -47,6 +48,24 @@
                     android:focusable="false"
                     android:inputType="date" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/poppins_medium"
+                android:text="Tasks"
+                android:textSize="24sp" />
+
+            <TextView
+                android:id="@+id/add_some_tasks_text_view"
+                style="@style/TextAppearance.Material3.BodyMedium"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Add some tasks"
+                android:textColor="@color/md_theme_onSurfaceVariant"
+                android:visibility="gone" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/add_tasks_recycler_view"

@@ -1,8 +1,11 @@
 package com.example.zenstate;
 
+import android.content.Context;
 import android.os.Bundle;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -12,6 +15,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
@@ -25,7 +29,9 @@ import java.util.List;
 public class HomeFragment extends Fragment {
     private DatabaseHelper databaseHelper;
     private AuthHelper authHelper;
+    private NavigationHelper navigationHelper;
     private User loadedUser;
+    private TextView noTaskTV;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
@@ -39,7 +45,7 @@ public class HomeFragment extends Fragment {
 
         authHelper = AuthHelper.getInstance();
         databaseHelper = DatabaseHelper.getInstance();
-
+        navigationHelper = NavigationHelper.getInstance();
     }
 
     @Override
@@ -52,14 +58,28 @@ public class HomeFragment extends Fragment {
         MaterialToolbar topAppBar = requireActivity().findViewById(R.id.top_app_bar);
         TextView userGreetingTV = view.findViewById(R.id.user_greeting_tv);
         MaterialAutoCompleteTextView yearDropDownMenu = view.findViewById(R.id.year_menu);
+        noTaskTV = view.findViewById(R.id.no_tasks_text_view);
 
-
-        topAppBar.setTitle("Home");
+        topAppBar.setTitle("ZenState");
+        topAppBar.setTitleTextColor(ContextCompat.getColor(getContext(), R.color.md_theme_primary));
+        topAppBar.setTitleTextAppearance(getContext(), R.style.AppTitleStyle);
+        topAppBar.setNavigationIcon(null);
+        topAppBar.setTitleCentered(false);
         createMonthsView(view);
 
         authHelper.loadUserFromDB(new DatabaseCallback() {
             @Override
             public void onSuccess(User user) {
+                if(!isAdded() || getContext() == null){
+                    return;
+                }
+
+                if(user ==null){
+                    navigationHelper.navigateToActivity(requireContext(), LogInActivity.class,null);
+                    getActivity().finish();
+                    return;
+                }
+
                 loadedUser = user;
                 userGreetingTV.setText("Hi " + loadedUser.getUsername());
 
@@ -88,14 +108,13 @@ public class HomeFragment extends Fragment {
 
             @Override
             public void onFailure(Exception e) {
-
+                Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
 
 
         return view;
     }
-
 
     private void createMonthsView(View view) {
         RecyclerView monthsRecyclerView = view.findViewById(R.id.months_recycler_view);
@@ -120,7 +139,10 @@ public class HomeFragment extends Fragment {
 
     private void loadTasksForToday(View view, String selectedYear) {
         RecyclerView taskRecyclerView = view.findViewById(R.id.tasks_recycler_view);
-        taskRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        taskRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL);
+        taskRecyclerView.addItemDecoration(dividerItemDecoration);
 
         LocalDate todayDate = LocalDate.now();
         List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
@@ -133,9 +155,14 @@ public class HomeFragment extends Fragment {
             }
         }
 
-        if (todayStreak != null && todayStreak.getTasks() != null) {
+        if (todayStreak != null && todayStreak.getTasks() != null && !todayStreak.getTasks().isEmpty()) {
             TaskAdapter taskAdapter = new TaskAdapter(todayStreak, selectedYear);
             taskRecyclerView.setAdapter(taskAdapter);
+            noTaskTV.setVisibility(View.GONE);
+        }else{
+            taskRecyclerView.setAdapter(null);
+            noTaskTV.setVisibility(View.VISIBLE);
+
         }
     }
 }

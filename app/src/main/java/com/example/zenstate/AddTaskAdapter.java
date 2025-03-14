@@ -59,26 +59,35 @@ public class AddTaskAdapter extends RecyclerView.Adapter<AddTaskAdapter.ViewHold
             holder.deleteButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    String taskKey = task.getKey();
+                    int positionIndex = holder.getAdapterPosition();
 
-                    tasksList.remove(holder.getAdapterPosition());
+                    if (positionIndex != RecyclerView.NO_POSITION) {
+                        String taskKey = task.getKey();
 
-                    streak.getTasks().remove(taskKey);
+                        tasksList.remove(positionIndex);
+                        streak.getTasks().remove(taskKey);
 
-                    notifyItemRemoved(holder.getAdapterPosition());
-                    notifyItemChanged(holder.getAdapterPosition(), tasksList.size());
+                        notifyItemRemoved(positionIndex);
+                        notifyItemChanged(positionIndex, tasksList.size());
+                    }
+
                 }
             });
         }
+
 
     }
 
     @Override
     public int getItemCount() {
-        if(tasksList == null){
+        if (tasksList == null) {
             return 0;
         }
         return tasksList.size();
+    }
+
+    public void updateTaskList(Map<String, Boolean> tasks) {
+        tasksList = new ArrayList<>(tasks.entrySet());
     }
 }
 
