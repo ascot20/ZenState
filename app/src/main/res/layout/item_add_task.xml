@@ -19,6 +19,6 @@
         android:layout_height="wrap_content"
         android:padding="8dp"
         android:background="?attr/selectableItemBackground"
-        android:src="@drawable/baseline_delete_forever_24"/>
+        android:src="@drawable/baseline_cancel_24"/>
 
 </LinearLayout>

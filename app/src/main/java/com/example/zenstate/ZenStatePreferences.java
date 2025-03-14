@@ -51,4 +51,13 @@ public class ZenStatePreferences {
     public boolean getIsNewUser(){
         return sharedPref.getBoolean(KEY_IS_NEW_USER, true);
     }
+
+    public void clearZenDataFromPref(){
+        SharedPreferences.Editor editor = sharedPref.edit();
+        editor.remove(KEY_ZEN_DAYS);
+        editor.remove(KEY_ZEN_START_TIME);
+        editor.remove(KEY_ZEN_END_TIME);
+
+        editor.apply();
+    }
 }

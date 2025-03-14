@@ -2,6 +2,8 @@ package com.example.zenstate;
 
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -31,18 +33,27 @@ import java.util.Locale;
 import java.util.Map;
 
 public class AddTaskFragment extends Fragment {
-    private AuthHelper authHelper;
-    private User loadedUser;
-    private final String TAG = "DATE_PICKER";
+
     private TextInputEditText dateEditText;
     private TextInputEditText taskEditText;
     private ExtendedFloatingActionButton addTaskFAB;
-    private String selectedDate;
-    private Streak streakForDate;
-    private AddTaskAdapter addTaskAdapter;
     private TextView noTaskTV;
+    private MaterialToolbar topAppBar;
+    private TextInputLayout dateLayout;
+
+
+    private AuthHelper authHelper;
+    private User loadedUser;
+    private AddTaskAdapter addTaskAdapter;
     private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy",
             Locale.getDefault());
+
+    private String selectedDate;
+    private Streak streakForDate;
+    private final String TAG = "DATE_PICKER";
+
+
+
 
     public AddTaskFragment() {
         // Required empty public constructor
@@ -62,8 +73,8 @@ public class AddTaskFragment extends Fragment {
         // Inflate the layout for this fragment
         View view = inflater.inflate(R.layout.fragment_add_task, container, false);
 
-        MaterialToolbar topAppBar = requireActivity().findViewById(R.id.top_app_bar);
-        TextInputLayout dateLayout = view.findViewById(R.id.date_layout);
+        topAppBar = requireActivity().findViewById(R.id.top_app_bar);
+        dateLayout = view.findViewById(R.id.date_layout);
         dateEditText = view.findViewById(R.id.date_edit_text);
         taskEditText = view.findViewById(R.id.task_input_edit_text);
         addTaskFAB = view.findViewById(R.id.add_button_extended_fab);
@@ -75,6 +86,14 @@ public class AddTaskFragment extends Fragment {
         topAppBar.setNavigationIcon(R.drawable.baseline_arrow_back_24);
         topAppBar.setTitleCentered(true);
         dateEditText.setText(selectedDate);
+
+        return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
         showTasksForDate(view, selectedDate);
 
         dateLayout.setEndIconOnClickListener(new View.OnClickListener() {
@@ -99,8 +118,6 @@ public class AddTaskFragment extends Fragment {
                 taskEditText.setText("");
             }
         });
-
-        return view;
     }
 
     private void showDatePicker(View view) {

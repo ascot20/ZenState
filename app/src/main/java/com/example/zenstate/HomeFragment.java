@@ -3,6 +3,8 @@ package com.example.zenstate;
 import android.content.Context;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
@@ -27,11 +29,17 @@ import java.util.Arrays;
 import java.util.List;
 
 public class HomeFragment extends Fragment {
+
+    private TextView noTaskTV;
+    private MaterialToolbar topAppBar;
+    private TextView userGreetingTV;
+    private MaterialAutoCompleteTextView yearDropDownMenu;
+
     private DatabaseHelper databaseHelper;
     private AuthHelper authHelper;
     private NavigationHelper navigationHelper;
     private User loadedUser;
-    private TextView noTaskTV;
+
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 
@@ -55,9 +63,9 @@ public class HomeFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
         //Initialize views
-        MaterialToolbar topAppBar = requireActivity().findViewById(R.id.top_app_bar);
-        TextView userGreetingTV = view.findViewById(R.id.user_greeting_tv);
-        MaterialAutoCompleteTextView yearDropDownMenu = view.findViewById(R.id.year_menu);
+        topAppBar = requireActivity().findViewById(R.id.top_app_bar);
+        userGreetingTV = view.findViewById(R.id.user_greeting_tv);
+        yearDropDownMenu = view.findViewById(R.id.year_menu);
         noTaskTV = view.findViewById(R.id.no_tasks_text_view);
 
         topAppBar.setTitle("ZenState");
@@ -65,17 +73,26 @@ public class HomeFragment extends Fragment {
         topAppBar.setTitleTextAppearance(getContext(), R.style.AppTitleStyle);
         topAppBar.setNavigationIcon(null);
         topAppBar.setTitleCentered(false);
+
+        return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
         createMonthsView(view);
 
         authHelper.loadUserFromDB(new DatabaseCallback() {
             @Override
             public void onSuccess(User user) {
-                if(!isAdded() || getContext() == null){
+                if (!isAdded() || getContext() == null) {
                     return;
                 }
 
-                if(user ==null){
-                    navigationHelper.navigateToActivity(requireContext(), LogInActivity.class,null);
+                if (user == null) {
+                    navigationHelper.navigateToActivity(requireContext(), LogInActivity.class,
+                            null);
                     getActivity().finish();
                     return;
                 }
@@ -111,9 +128,6 @@ public class HomeFragment extends Fragment {
                 Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
-
-
-        return view;
     }
 
     private void createMonthsView(View view) {
@@ -141,7 +155,8 @@ public class HomeFragment extends Fragment {
         RecyclerView taskRecyclerView = view.findViewById(R.id.tasks_recycler_view);
         taskRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL);
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(requireContext(),
+                DividerItemDecoration.VERTICAL);
         taskRecyclerView.addItemDecoration(dividerItemDecoration);
 
         LocalDate todayDate = LocalDate.now();
@@ -159,7 +174,7 @@ public class HomeFragment extends Fragment {
             TaskAdapter taskAdapter = new TaskAdapter(todayStreak, selectedYear);
             taskRecyclerView.setAdapter(taskAdapter);
             noTaskTV.setVisibility(View.GONE);
-        }else{
+        } else {
             taskRecyclerView.setAdapter(null);
             noTaskTV.setVisibility(View.VISIBLE);
 
