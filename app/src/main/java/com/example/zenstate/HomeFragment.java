@@ -20,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.time.LocalDate;
@@ -39,9 +40,9 @@ public class HomeFragment extends Fragment {
     private AuthHelper authHelper;
     private NavigationHelper navigationHelper;
     private User loadedUser;
+    private ZenStatePreferences zenStatePref;
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
 
     public HomeFragment() {
         // Required empty public constructor
@@ -121,6 +122,29 @@ public class HomeFragment extends Fragment {
 
                     }
                 });
+
+                zenStatePref = new ZenStatePreferences(requireContext());
+                if (zenStatePref.getZenDays().isEmpty() || zenStatePref.getZenStartTime().isEmpty() || zenStatePref.getZenEndTime().isEmpty()) {
+                    Snackbar.make(view, "No zen session set. Create zen session",
+                                    Snackbar.LENGTH_INDEFINITE)
+                            .setAction("Create", new View.OnClickListener() {
+                                @Override
+                                public void onClick(View v) {
+                                    if(!isAdded() || !isResumed()){
+                                        return;
+                                    }
+
+                                    navigationHelper.replaceFragment(getParentFragmentManager(),
+                                            new OptionsFragment(),
+                                            R.id.app_fragment_container_view, false);
+
+                                    AppActivity activity = (AppActivity) getActivity();
+                                    if (activity != null) {
+                                        activity.setBottomNavigationSelection(R.id.options_nav);
+                                    }
+                                }
+                            }).show();
+                }
             }
 
             @Override

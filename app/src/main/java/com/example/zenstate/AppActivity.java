@@ -70,29 +70,33 @@ public class AppActivity extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
         User user = authHelper.getCurrentUser();
-        if(user != null){
+        if (user != null) {
             databaseHelper.saveUserToDB(user);
         }
     }
 
     private void handleBottomNavigation(BottomNavigationView bottomNavigationView) {
-    bottomNavigationView.setOnItemSelectedListener(item -> {
-        Fragment selectedFragment = null;
-        int itemId = item.getItemId();
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            Fragment selectedFragment = null;
+            int itemId = item.getItemId();
 
-        if (itemId == R.id.home_nav) {
-            selectedFragment = new HomeFragment();
-        } else if (itemId == R.id.add_task_nav) {
-            selectedFragment = new AddTaskFragment();
-        } else if (itemId == R.id.options_nav) {
-            selectedFragment = new OptionsFragment();
-        }
+            if (itemId == R.id.home_nav) {
+                selectedFragment = new HomeFragment();
+            } else if (itemId == R.id.add_task_nav) {
+                selectedFragment = new AddTaskFragment();
+            } else if (itemId == R.id.options_nav) {
+                selectedFragment = new OptionsFragment();
+            }
 
-        if (selectedFragment != null) {
-            navigationHelper.replaceFragment(getSupportFragmentManager(), selectedFragment,
-                    R.id.app_fragment_container_view, false);
-        }
-        return true;
-    });
-}
+            if (selectedFragment != null) {
+                navigationHelper.replaceFragment(getSupportFragmentManager(), selectedFragment,
+                        R.id.app_fragment_container_view, false);
+            }
+            return true;
+        });
+    }
+
+    public void setBottomNavigationSelection(int itemId){
+        bottomNavigationView.setSelectedItemId(itemId);
+    }
 }
