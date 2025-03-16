@@ -1,11 +1,23 @@
 package com.example.zenstate;
 
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
+import android.provider.Settings;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -124,7 +136,11 @@ public class OptionsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 if (validateInputs()) {
-                    saveDataToPref();
+                    if (checkAlarmPermission() && checkDNDPermission() && checkNotificationPermission()) {
+                        saveDataToPref();
+                        Intent serviceIntent = new Intent(requireContext(), ZenService.class);
+                        requireContext().startService(serviceIntent);
+                    }
                 }
             }
         });
@@ -133,6 +149,8 @@ public class OptionsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 clearDataFromPref();
+                Intent serviceIntent = new Intent(requireContext(), ZenService.class);
+                requireContext().stopService(serviceIntent);
             }
         });
     }
@@ -208,12 +226,12 @@ public class OptionsFragment extends Fragment {
         Log.d(TAG, "Data saved to preferences");
     }
 
-    private void clearDataFromPref(){
+    private void clearDataFromPref() {
         zenStatePrefs.clearZenDataFromPref();
 
         startEditText.setText("");
         endEditText.setText("");
-        for(int i = 0; i < daysChipGroup.getChildCount(); i++){
+        for (int i = 0; i < daysChipGroup.getChildCount(); i++) {
             Chip chip = (Chip) daysChipGroup.getChildAt(i);
             chip.setChecked(false);
         }
@@ -250,5 +268,49 @@ public class OptionsFragment extends Fragment {
         }
 
         return inputsValid;
+    }
+
+    private boolean checkAlarmPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            AlarmManager alarmManager =
+                    (AlarmManager) requireContext().getSystemService(Context.ALARM_SERVICE);
+
+            if (!alarmManager.canScheduleExactAlarms()) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
+                startActivity(intent);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean checkDNDPermission() {
+        NotificationManager notificationManager =
+                (NotificationManager) requireContext().getSystemService(Context.NOTIFICATION_SERVICE);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !notificationManager.isNotificationPolicyAccessGranted()) {
+            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            startActivity(intent);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean checkNotificationPermission(){
+        if (ContextCompat.checkSelfPermission(requireContext(),
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED){
+            ActivityCompat.requestPermissions((Activity) getContext(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        checkAlarmPermission();
+        checkDNDPermission();
+        checkNotificationPermission();
     }
 }
