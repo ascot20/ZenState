@@ -35,7 +35,6 @@ public class MainActivity extends AppCompatActivity {
         navigationHelper = NavigationHelper.getInstance();
         zenStatePrefs = new ZenStatePreferences(this);
 
-
     }
 
     @Override

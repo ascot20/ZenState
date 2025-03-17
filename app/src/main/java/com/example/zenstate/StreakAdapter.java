@@ -39,7 +39,7 @@ public class StreakAdapter extends RecyclerView.Adapter<StreakAdapter.ViewHolder
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         //get streak and bind the data to the view
         Streak streak = streaks.get(position);
-        int color = getColorForStreak(streak.getOffTimeMinutes(), streak.getTotalDuration());
+        int color = getColorForStreak(streak.getOffTime(), streak.getTotalDuration());
         holder.cellView.setBackgroundColor(color);
     }
 
@@ -48,7 +48,7 @@ public class StreakAdapter extends RecyclerView.Adapter<StreakAdapter.ViewHolder
         return streaks.size();
     }
 
-    private int getColorForStreak(int offTime, int TotalDuration) {
+    private int getColorForStreak(long offTime, long TotalDuration) {
         if(TotalDuration == 0){
             return Color.parseColor("#E3E1EC");
         }else if (offTime >= TotalDuration / 2) {

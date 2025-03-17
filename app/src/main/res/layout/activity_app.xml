@@ -22,19 +22,13 @@
             app:title="Home" />
     </com.google.android.material.appbar.AppBarLayout>
 
-<!--    <androidx.core.widget.NestedScrollView-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="match_parent"-->
-<!--        android:layout_marginBottom="88dp"-->
-<!--        app:layout_behavior="@string/appbar_scrolling_view_behavior">-->
 
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/app_fragment_container_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"
-            tools:layout="@layout/fragment_add_task"/>
-<!--    </androidx.core.widget.NestedScrollView>-->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/app_fragment_container_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        tools:layout="@layout/fragment_add_task" />
 
 
     <com.google.android.material.bottomnavigation.BottomNavigationView

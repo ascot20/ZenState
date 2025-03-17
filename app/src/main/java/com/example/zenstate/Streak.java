@@ -6,8 +6,8 @@ import java.util.Map;
 
 public class Streak {
     private String date;
-    private int offTimeMinutes;
-    private int TotalDuration;
+    private long offTime;
+    private long TotalDuration;
     private Map<String, Boolean> tasks;
 
     public Streak(){}
@@ -21,19 +21,19 @@ public class Streak {
         return date;
     }
 
-    public int getOffTimeMinutes() {
-        return offTimeMinutes;
+    public long getOffTime() {
+        return offTime;
     }
 
-    public void setOffTimeMinutes(int offTimeMinutes) {
-        this.offTimeMinutes = offTimeMinutes;
+    public void setOffTime(long offTime) {
+        this.offTime = offTime;
     }
 
-    public int getTotalDuration() {
+    public long getTotalDuration() {
         return TotalDuration;
     }
 
-    public void setTotalDuration(int totalDuration) {
+    public void setTotalDuration(long totalDuration) {
         TotalDuration = totalDuration;
     }
 

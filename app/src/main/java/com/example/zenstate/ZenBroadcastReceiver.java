@@ -30,7 +30,9 @@ public class ZenBroadcastReceiver extends BroadcastReceiver {
             enableZenState(context);
         } else if (Objects.equals(intent.getAction(), ZEN_END_ACTION)) {
             disableZenState(context);
+            ZenTimerManager.getInstance().onUserReturn();
             long totalAwayTime = ZenTimerManager.getInstance().getTotalAwayTime();
+            Utils.updateStreak(totalAwayTime, context);
             Log.d(TAG,"Total away time after session ended: " + totalAwayTime);
         } else if (Objects.equals(intent.getAction(), Intent.ACTION_USER_PRESENT)) {
             ZenTimerManager.getInstance().onUserReturn();

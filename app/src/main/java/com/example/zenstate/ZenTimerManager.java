@@ -16,7 +16,6 @@ public class ZenTimerManager {
 
     public static ZenTimerManager getInstance() {
         if (instance == null) {
-            Log.d(TAG, "creating new instance");
             instance = new ZenTimerManager();
         }
         return instance;

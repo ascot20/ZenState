@@ -1,7 +1,9 @@
 package com.example.zenstate;
 
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
+import android.widget.PopupMenu;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -56,11 +58,10 @@ public class AppActivity extends AppCompatActivity {
 
         topAppBar.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.profile) {
-                authHelper.signOutUser();
-                navigationHelper.navigateToActivity(AppActivity.this, LogInActivity.class
-                        , null);
+                showProfileMenu(topAppBar.findViewById(R.id.profile));
+                return true;
             }
-            return true;
+            return false;
         });
 
         handleBottomNavigation(bottomNavigationView);
@@ -73,6 +74,27 @@ public class AppActivity extends AppCompatActivity {
         if (user != null) {
             databaseHelper.saveUserToDB(user);
         }
+    }
+
+    private void showProfileMenu(View v){
+        PopupMenu popupMenu = new PopupMenu(this, v);
+        popupMenu.getMenuInflater().inflate(R.menu.profile_menu, popupMenu.getMenu());
+
+        popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                int itemId = item.getItemId();
+                if (itemId == R.id.log_out_option){
+                    authHelper.signOutUser();
+                    navigationHelper.navigateToActivity(AppActivity.this, LogInActivity.class
+                            , null);
+                    return true;
+                }
+                return false;
+            }
+        });
+
+        popupMenu.show();
     }
 
     private void handleBottomNavigation(BottomNavigationView bottomNavigationView) {

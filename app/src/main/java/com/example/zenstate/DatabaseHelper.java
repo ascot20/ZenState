@@ -39,7 +39,7 @@ public class DatabaseHelper {
                 .addOnSuccessListener(new OnSuccessListener<Void>() {
                     @Override
                     public void onSuccess(Void avoid) {
-                        Log.d(TAG, "DocumentSnapshot added with ID: ");
+                        Log.d(TAG, "DocumentSnapshot added.");
                     }
                 })
                 .addOnFailureListener(new OnFailureListener() {
