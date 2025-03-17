@@ -26,9 +26,16 @@ public class ZenBroadcastReceiver extends BroadcastReceiver {
         Log.d(TAG, "Broadcast Received: " + intent.getAction());
 
         if (Objects.equals(intent.getAction(), ZEN_START_ACTION)) {
+            ZenTimerManager.getInstance().resetZenTimer();
             enableZenState(context);
         } else if (Objects.equals(intent.getAction(), ZEN_END_ACTION)) {
             disableZenState(context);
+            long totalAwayTime = ZenTimerManager.getInstance().getTotalAwayTime();
+            Log.d(TAG,"Total away time after session ended: " + totalAwayTime);
+        } else if (Objects.equals(intent.getAction(), Intent.ACTION_USER_PRESENT)) {
+            ZenTimerManager.getInstance().onUserReturn();
+        } else if (Objects.equals(intent.getAction(), Intent.ACTION_SCREEN_OFF)) {
+            ZenTimerManager.getInstance().onUserAway();
         }
     }
 
@@ -38,6 +45,8 @@ public class ZenBroadcastReceiver extends BroadcastReceiver {
         AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         sendZenNotification(context, "Zen State Active", "Zen session started. Get productive!");
         audioManager.setRingerMode(AudioManager.RINGER_MODE_SILENT);
+
+
     }
 
     private void disableZenState(Context context) {
@@ -46,7 +55,9 @@ public class ZenBroadcastReceiver extends BroadcastReceiver {
 
         audioManager.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
         sendZenNotification(context, "Zen State Deactivated", "Your zen session is over.");
+
     }
+
 
     private void sendZenNotification(Context context, String title, String text) {
         Log.d(TAG, "Sending Zen Notification");

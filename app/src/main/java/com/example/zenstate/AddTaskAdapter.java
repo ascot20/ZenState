@@ -3,8 +3,6 @@ package com.example.zenstate;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.CompoundButton;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
@@ -12,15 +10,12 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class AddTaskAdapter extends RecyclerView.Adapter<AddTaskAdapter.ViewHolder> {
     private List<Map.Entry<String, Boolean>> tasksList;
     private Streak streak;
-    private String selectedYear;
-    private AuthHelper authHelper;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView taskName;
@@ -33,13 +28,12 @@ public class AddTaskAdapter extends RecyclerView.Adapter<AddTaskAdapter.ViewHold
         }
     }
 
-    public AddTaskAdapter(Streak streak, String selectedYear) {
+    public AddTaskAdapter(Streak streak) {
         if (streak.getTasks() != null) {
             this.tasksList = new ArrayList<>(streak.getTasks().entrySet());
         }
 
         this.streak = streak;
-        this.selectedYear = selectedYear;
     }
 
     @NonNull

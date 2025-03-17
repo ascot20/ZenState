@@ -1,6 +1,7 @@
 package com.example.zenstate;
 
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
@@ -33,6 +34,8 @@ public class MainActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         navigationHelper = NavigationHelper.getInstance();
         zenStatePrefs = new ZenStatePreferences(this);
+
+
     }
 
     @Override

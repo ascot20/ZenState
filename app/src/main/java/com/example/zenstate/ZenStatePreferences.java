@@ -28,20 +28,34 @@ public class ZenStatePreferences {
         return sharedPref.getStringSet(KEY_ZEN_DAYS, new HashSet<>());
     }
 
-    public void saveZenTimes(String startTime, String endTime) {
+    private void saveZenTimesMillis(long startTimeMillis, long endTimeMillis){
         sharedPref.edit()
-                .putString(KEY_ZEN_START_TIME, startTime)
-                .putString(KEY_ZEN_END_TIME, endTime)
+                .putLong(KEY_ZEN_START_TIME, startTimeMillis)
+                .putLong(KEY_ZEN_END_TIME, endTimeMillis)
                 .apply();
+    }
+
+    public void saveZenTimes(String startTime, String endTime) {
+        long startTimeMillis = Utils.timeToMillis(startTime);
+        long endTimeMillis = Utils.timeToMillis(endTime);
+        this.saveZenTimesMillis(startTimeMillis,endTimeMillis);
 
     }
 
     public String getZenStartTime(){
-        return sharedPref.getString(KEY_ZEN_START_TIME, "");
+        return Utils.millisToTime(this.getZenStartTimeMillis());
     }
 
     public String getZenEndTime(){
-        return  sharedPref.getString(KEY_ZEN_END_TIME, "");
+        return  Utils.millisToTime(this.getZenEndTimeMillis());
+    }
+
+    public long getZenStartTimeMillis(){
+        return sharedPref.getLong(KEY_ZEN_START_TIME, 0);
+    }
+
+    public long getZenEndTimeMillis(){
+        return sharedPref.getLong(KEY_ZEN_END_TIME, 0);
     }
 
     public void changeUserStatus(){

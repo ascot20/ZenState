@@ -9,8 +9,6 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.util.ArrayMap;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -30,7 +28,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public class AddTaskFragment extends Fragment {
 
@@ -171,7 +168,7 @@ public class AddTaskFragment extends Fragment {
         addTaskRecyclerView.addItemDecoration(dividerItemDecoration);
 
         if (streakForDate != null && streakForDate.getTasks() != null && !streakForDate.getTasks().isEmpty()) {
-            addTaskAdapter = new AddTaskAdapter(streakForDate, selectedYear);
+            addTaskAdapter = new AddTaskAdapter(streakForDate);
             addTaskRecyclerView.setAdapter(addTaskAdapter);
             noTaskTV.setVisibility(View.GONE);
         }else{

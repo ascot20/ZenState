@@ -34,6 +34,7 @@ import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -156,8 +157,15 @@ public class OptionsFragment extends Fragment {
     }
 
     private void showTimePicker(TextInputEditText timeEditText, String title) {
+        Calendar currentTime = Calendar.getInstance();
+
         MaterialTimePicker timePicker =
-                new MaterialTimePicker.Builder().setTimeFormat(TimeFormat.CLOCK_12H).setInputMode(MaterialTimePicker.INPUT_MODE_KEYBOARD).setHour(12).setMinute(10).setTitleText(title).build();
+                new MaterialTimePicker.Builder()
+                        .setTimeFormat(TimeFormat.CLOCK_12H).setInputMode(MaterialTimePicker.INPUT_MODE_KEYBOARD)
+                        .setHour(currentTime.get(Calendar.HOUR_OF_DAY))
+                        .setMinute(currentTime.get(Calendar.MINUTE))
+                        .setTitleText(title)
+                        .build();
 
         timePicker.show(getParentFragmentManager(), TAG);
 
@@ -297,10 +305,11 @@ public class OptionsFragment extends Fragment {
         return true;
     }
 
-    private boolean checkNotificationPermission(){
+    private boolean checkNotificationPermission() {
         if (ContextCompat.checkSelfPermission(requireContext(),
-                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED){
-            ActivityCompat.requestPermissions((Activity) getContext(), new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+                Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions((Activity) getContext(),
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             return false;
         }
         return true;
