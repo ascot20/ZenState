@@ -8,16 +8,15 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
-import java.util.Map;
 
 public class DatabaseHelper {
-    private FirebaseFirestore db;
     private final String COLLECTION_REF = "users";
     private final String TAG = "DatabaseHelper";
+
+    private FirebaseFirestore db;
     private static DatabaseHelper instance;
 
     private  DatabaseHelper(){
@@ -32,7 +31,6 @@ public class DatabaseHelper {
     }
 
     public void saveUserToDB(User user){
-
         db.collection(COLLECTION_REF)
                 .document(user.getUserID())
                 .set(user)
@@ -70,24 +68,5 @@ public class DatabaseHelper {
                         }
                     }
                 });
-    }
-
-    public void updateUserDB(String userId, Map<String, Object> updates){
-        db.collection(COLLECTION_REF)
-                .document(userId)
-                .update(updates)
-                .addOnSuccessListener(new OnSuccessListener<Void>() {
-                    @Override
-                    public void onSuccess(Void unused) {
-                        Log.d(TAG, "DocumentSnapshot successfully updated!");
-                    }
-                })
-                .addOnFailureListener(new OnFailureListener() {
-                    @Override
-                    public void onFailure(@NonNull Exception e) {
-                        Log.w(TAG, "Error updating document", e);
-                    }
-                });
-
     }
 }

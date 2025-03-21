@@ -1,6 +1,5 @@
 package com.example.zenstate;
 
-import android.content.Context;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -36,7 +35,6 @@ public class HomeFragment extends Fragment {
     private TextView userGreetingTV;
     private MaterialAutoCompleteTextView yearDropDownMenu;
 
-    private DatabaseHelper databaseHelper;
     private AuthHelper authHelper;
     private NavigationHelper navigationHelper;
     private User loadedUser;
@@ -53,7 +51,6 @@ public class HomeFragment extends Fragment {
         super.onCreate(savedInstanceState);
 
         authHelper = AuthHelper.getInstance();
-        databaseHelper = DatabaseHelper.getInstance();
         navigationHelper = NavigationHelper.getInstance();
     }
 
@@ -70,7 +67,8 @@ public class HomeFragment extends Fragment {
         noTaskTV = view.findViewById(R.id.no_tasks_text_view);
 
         topAppBar.setTitle("ZenState");
-        topAppBar.setTitleTextColor(ContextCompat.getColor(getContext(), R.color.md_theme_primary));
+        topAppBar.setTitleTextColor(ContextCompat.getColor(requireContext(),
+                R.color.md_theme_primary));
         topAppBar.setTitleTextAppearance(getContext(), R.style.AppTitleStyle);
         topAppBar.setNavigationIcon(null);
         topAppBar.setTitleCentered(false);
@@ -94,7 +92,7 @@ public class HomeFragment extends Fragment {
                 if (user == null) {
                     navigationHelper.navigateToActivity(requireContext(), LogInActivity.class,
                             null);
-                    getActivity().finish();
+                    requireActivity().finish();
                     return;
                 }
 
@@ -103,10 +101,12 @@ public class HomeFragment extends Fragment {
 
                 List<String> yearKeys = new ArrayList<>(loadedUser.getYearStreaks().keySet());
                 yearDropDownMenu.setSimpleItems(yearKeys.toArray(new String[0]));
-                yearDropDownMenu.setText(yearKeys.get(0), false);
 
-                createStreakView(view, yearKeys.get(0));
-                loadTasksForToday(view, yearKeys.get(0));
+                String currentYear = String.valueOf(LocalDate.now().getYear());
+                yearDropDownMenu.setText(currentYear, false);
+
+                loadTasksForToday(view, currentYear);
+                createStreakView(view, currentYear);
 
                 yearDropDownMenu.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
                     @Override
@@ -123,28 +123,7 @@ public class HomeFragment extends Fragment {
                     }
                 });
 
-                zenStatePref = new ZenStatePreferences(requireContext());
-                if (zenStatePref.getZenDays().isEmpty() || zenStatePref.getZenStartTime().isEmpty() || zenStatePref.getZenEndTime().isEmpty()) {
-                    Snackbar.make(view, "No zen session set. Create zen session",
-                                    Snackbar.LENGTH_INDEFINITE)
-                            .setAction("Create", new View.OnClickListener() {
-                                @Override
-                                public void onClick(View v) {
-                                    if(!isAdded() || !isResumed()){
-                                        return;
-                                    }
-
-                                    navigationHelper.replaceFragment(getParentFragmentManager(),
-                                            new OptionsFragment(),
-                                            R.id.app_fragment_container_view, false);
-
-                                    AppActivity activity = (AppActivity) getActivity();
-                                    if (activity != null) {
-                                        activity.setBottomNavigationSelection(R.id.options_nav);
-                                    }
-                                }
-                            }).show();
-                }
+                checkZenSessionExist(view);
             }
 
             @Override
@@ -156,7 +135,7 @@ public class HomeFragment extends Fragment {
 
     private void createMonthsView(View view) {
         RecyclerView monthsRecyclerView = view.findViewById(R.id.months_recycler_view);
-        monthsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        monthsRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         List<String> months = Arrays.asList("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
                 "Sep", "Oct", "Nov", "Dec");
@@ -167,7 +146,7 @@ public class HomeFragment extends Fragment {
 
     private void createStreakView(View view, String selectedYear) {
         RecyclerView streakRecyclerView = view.findViewById(R.id.streak_recycler_view);
-        streakRecyclerView.setLayoutManager(new GridLayoutManager(getContext(), 25));
+        streakRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 25));
 
         List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
         StreakAdapter streakAdapter = new StreakAdapter(streaks);
@@ -185,8 +164,14 @@ public class HomeFragment extends Fragment {
 
         LocalDate todayDate = LocalDate.now();
         List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
-        Streak todayStreak = null;
 
+        //if streaks do not exist create
+        if (streaks == null) {
+            streaks = Utils.initializeStreaksForYear(Integer.parseInt(selectedYear));
+            loadedUser.getYearStreaks().put(selectedYear, streaks);
+        }
+
+        Streak todayStreak = null;
         for (Streak streak : streaks) {
             if (streak.getDate().equals(todayDate.format(DATE_FORMAT))) {
                 todayStreak = streak;
@@ -195,13 +180,38 @@ public class HomeFragment extends Fragment {
         }
 
         if (todayStreak != null && todayStreak.getTasks() != null && !todayStreak.getTasks().isEmpty()) {
-            TaskAdapter taskAdapter = new TaskAdapter(todayStreak, selectedYear);
+            TaskAdapter taskAdapter = new TaskAdapter(todayStreak);
             taskRecyclerView.setAdapter(taskAdapter);
             noTaskTV.setVisibility(View.GONE);
         } else {
             taskRecyclerView.setAdapter(null);
             noTaskTV.setVisibility(View.VISIBLE);
+        }
+    }
 
+    private void checkZenSessionExist(View view) {
+        zenStatePref = new ZenStatePreferences(requireContext());
+
+        if (zenStatePref.getZenDays().isEmpty() || zenStatePref.getZenStartTime().isEmpty() || zenStatePref.getZenEndTime().isEmpty()) {
+            Snackbar.make(view, "No zen session set. Create zen session",
+                            Snackbar.LENGTH_INDEFINITE)
+                    .setAction("Create", new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            if (!isAdded() || !isResumed()) {
+                                return;
+                            }
+
+                            navigationHelper.replaceFragment(getParentFragmentManager(),
+                                    new OptionsFragment(),
+                                    R.id.app_fragment_container_view, false);
+
+                            AppActivity activity = (AppActivity) getActivity();
+                            if (activity != null) {
+                                activity.setBottomNavigationSelection(R.id.options_nav);
+                            }
+                        }
+                    }).show();
         }
     }
 }

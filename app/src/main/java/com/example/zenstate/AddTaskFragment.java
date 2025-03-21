@@ -28,6 +28,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class AddTaskFragment extends Fragment {
 
@@ -38,7 +39,6 @@ public class AddTaskFragment extends Fragment {
     private MaterialToolbar topAppBar;
     private TextInputLayout dateLayout;
 
-
     private AuthHelper authHelper;
     private User loadedUser;
     private AddTaskAdapter addTaskAdapter;
@@ -48,8 +48,7 @@ public class AddTaskFragment extends Fragment {
     private String selectedDate;
     private Streak streakForDate;
     private final String TAG = "DATE_PICKER";
-
-
+    private final int YEAR_BEGIN_INDEX = 6;
 
 
     public AddTaskFragment() {
@@ -110,7 +109,7 @@ public class AddTaskFragment extends Fragment {
         addTaskFAB.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String taskToAdd = taskEditText.getText().toString();
+                String taskToAdd = Objects.requireNonNull(taskEditText.getText()).toString();
                 addTask(taskToAdd);
                 taskEditText.setText("");
             }
@@ -131,7 +130,7 @@ public class AddTaskFragment extends Fragment {
                 .setEnd(maxDate)
                 .build();
 
-        MaterialDatePicker datePicker = MaterialDatePicker.Builder.datePicker()
+        MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText("Select Date")
                 .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
                 .setCalendarConstraints(constraints)
@@ -139,7 +138,7 @@ public class AddTaskFragment extends Fragment {
 
         datePicker.show(getParentFragmentManager(), TAG);
 
-        datePicker.addOnPositiveButtonClickListener(new MaterialPickerOnPositiveButtonClickListener<Long>() {
+        datePicker.addOnPositiveButtonClickListener(new MaterialPickerOnPositiveButtonClickListener<>() {
             @Override
             public void onPositiveButtonClick(Long selection) {
                 selectedDate = DATE_FORMAT.format(selection);
@@ -150,8 +149,12 @@ public class AddTaskFragment extends Fragment {
     }
 
     private void showTasksForDate(View view, String date) {
-        String selectedYear = date.substring(6);
+        String selectedYear = date.substring(YEAR_BEGIN_INDEX);
         List<Streak> streaks = loadedUser.getYearStreaks().get(selectedYear);
+
+        if (streaks == null){
+            return;
+        }
 
         for (Streak streak : streaks) {
             if (streak.getDate().equals(date)) {
@@ -161,9 +164,9 @@ public class AddTaskFragment extends Fragment {
         }
 
         RecyclerView addTaskRecyclerView = view.findViewById(R.id.add_tasks_recycler_view);
-        addTaskRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        addTaskRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(getContext(),
+        DividerItemDecoration dividerItemDecoration = new DividerItemDecoration(requireContext(),
                 DividerItemDecoration.VERTICAL);
         addTaskRecyclerView.addItemDecoration(dividerItemDecoration);
 
@@ -178,7 +181,7 @@ public class AddTaskFragment extends Fragment {
     }
 
     public void addTask(String task) {
-        if (!task.isEmpty() && task != null) {
+        if (!task.isEmpty()) {
             streakForDate.getTasks().put(task, false);
 
             if(addTaskAdapter != null){

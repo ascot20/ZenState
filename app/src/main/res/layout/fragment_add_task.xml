@@ -23,7 +23,7 @@
                 android:layout_width="340dp"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:hint="Add task">
+                android:hint="Task">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/task_input_edit_text"

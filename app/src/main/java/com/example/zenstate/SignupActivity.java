@@ -19,15 +19,18 @@ import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 
 import java.util.Calendar;
+import java.util.Objects;
 
 public class SignupActivity extends AppCompatActivity {
 
     private final int MAX_CHARS = 10;
+
     private Button signUpButton;
     private TextInputLayout usernameTextField;
     private TextInputLayout emailTextField;
     private TextInputLayout passwordTextField;
     private TextView loginTextView;
+
     private NavigationHelper navigationHelper;
     private AuthHelper authHelper;
     private DatabaseHelper databaseHelper;
@@ -56,9 +59,12 @@ public class SignupActivity extends AppCompatActivity {
         signUpButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String username = usernameTextField.getEditText().getText().toString();
-                String email = emailTextField.getEditText().getText().toString();
-                String password = passwordTextField.getEditText().getText().toString();
+                String username =
+                        Objects.requireNonNull(usernameTextField.getEditText()).getText().toString();
+                String email =
+                        Objects.requireNonNull(emailTextField.getEditText()).getText().toString();
+                String password =
+                        Objects.requireNonNull(passwordTextField.getEditText()).getText().toString();
 
                 if (validateInputs(username, email, password)) {
                     authHelper.signUpUser(email, password, new AuthCallback() {

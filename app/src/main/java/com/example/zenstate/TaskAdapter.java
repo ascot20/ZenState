@@ -11,15 +11,11 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
     private List<Map.Entry<String, Boolean>> tasksList;
-    private Streak streak;
-    private String selectedYear;
-    private AuthHelper authHelper;
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView taskName;
@@ -32,10 +28,8 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
         }
     }
 
-    public TaskAdapter(Streak streak, String selectedYear) {
+    public TaskAdapter(Streak streak) {
         this.tasksList = new ArrayList<>(streak.getTasks().entrySet());
-        this.streak = streak;
-        this.selectedYear = selectedYear;
     }
 
     @NonNull
@@ -56,15 +50,13 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.ViewHolder> {
         holder.taskCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                streak.getTasks().put(task.getKey(), isChecked);
-
+                task.setValue(isChecked);
             }
         });
     }
 
     @Override
     public int getItemCount() {
-
         return tasksList.size();
     }
 }

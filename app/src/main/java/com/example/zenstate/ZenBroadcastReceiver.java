@@ -60,7 +60,6 @@ public class ZenBroadcastReceiver extends BroadcastReceiver {
 
     }
 
-
     private void sendZenNotification(Context context, String title, String text) {
         Log.d(TAG, "Sending Zen Notification");
 

@@ -19,6 +19,7 @@ public class AppActivity extends AppCompatActivity {
 
     private BottomNavigationView bottomNavigationView;
     private MaterialToolbar topAppBar;
+
     private NavigationHelper navigationHelper;
     private AuthHelper authHelper;
     private DatabaseHelper databaseHelper;
@@ -37,7 +38,6 @@ public class AppActivity extends AppCompatActivity {
         authHelper = AuthHelper.getInstance();
         navigationHelper = NavigationHelper.getInstance();
         databaseHelper = DatabaseHelper.getInstance();
-
 
         if (savedInstanceState == null) {
             navigationHelper.replaceFragment(getSupportFragmentManager(), new HomeFragment(),
@@ -76,7 +76,7 @@ public class AppActivity extends AppCompatActivity {
         }
     }
 
-    private void showProfileMenu(View v){
+    private void showProfileMenu(View v) {
         PopupMenu popupMenu = new PopupMenu(this, v);
         popupMenu.getMenuInflater().inflate(R.menu.profile_menu, popupMenu.getMenu());
 
@@ -84,10 +84,11 @@ public class AppActivity extends AppCompatActivity {
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 int itemId = item.getItemId();
-                if (itemId == R.id.log_out_option){
+                if (itemId == R.id.log_out_option) {
                     authHelper.signOutUser();
                     navigationHelper.navigateToActivity(AppActivity.this, LogInActivity.class
                             , null);
+                    finish();
                     return true;
                 }
                 return false;
@@ -118,7 +119,7 @@ public class AppActivity extends AppCompatActivity {
         });
     }
 
-    public void setBottomNavigationSelection(int itemId){
+    public void setBottomNavigationSelection(int itemId) {
         bottomNavigationView.setSelectedItemId(itemId);
     }
 }

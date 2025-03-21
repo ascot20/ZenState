@@ -1,7 +1,6 @@
 package com.example.zenstate;
 
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -13,6 +12,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 public class AuthHelper {
     private static final String TAG = "AuthHelper";
+
     private FirebaseAuth mAuth;
     private static AuthHelper instance;
     private User currentUser;
@@ -100,6 +100,7 @@ public class AuthHelper {
 
     public void signOutUser(){
         mAuth.signOut();
+        currentUser = null;
         Log.d(TAG, "User sign out success");
     }
 
@@ -107,25 +108,4 @@ public class AuthHelper {
         return currentUser;
     }
 
-    public void deleteUser(AuthCallback callback){
-        FirebaseUser user = mAuth.getCurrentUser();
-
-        if(user != null){
-            user.delete().addOnCompleteListener(new OnCompleteListener<Void>() {
-                @Override
-                public void onComplete(@NonNull Task<Void> task) {
-                    if(task.isSuccessful()){
-                        Log.d(TAG, "User delete success");
-
-                        callback.onSuccess(null);
-                    }else{
-                        Exception e = task.getException();
-                        Log.w(TAG, "User delete failure", e);
-
-                        callback.onFailure(e);
-                    }
-                }
-            });
-        }
-    }
 }

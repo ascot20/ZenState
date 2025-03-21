@@ -49,9 +49,9 @@ public class StreakAdapter extends RecyclerView.Adapter<StreakAdapter.ViewHolder
     }
 
     private int getColorForStreak(long offTime, long TotalDuration) {
-        if(TotalDuration == 0){
+        if (TotalDuration == 0) {
             return Color.parseColor("#E3E1EC");
-        }else if (offTime >= TotalDuration / 2) {
+        } else if (offTime >= TotalDuration / 2) {
             return Color.parseColor("#515B92");
         } else if (offTime > 0) {
             return Color.parseColor("#BAC3FF");

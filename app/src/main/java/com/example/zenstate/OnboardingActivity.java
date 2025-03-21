@@ -1,7 +1,6 @@
 package com.example.zenstate;
 
 import android.os.Bundle;
-import android.widget.Button;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -11,9 +10,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
-import java.util.HashMap;
 
 public class OnboardingActivity extends AppCompatActivity {
+
     private NavigationHelper navigationHelper;
 
     @Override
@@ -28,12 +27,13 @@ public class OnboardingActivity extends AppCompatActivity {
         });
 
         navigationHelper = NavigationHelper.getInstance();
-        if(savedInstanceState == null){
+
+        if (savedInstanceState == null) {
             FragmentManager fragmentManager = getSupportFragmentManager();
             Fragment fragment = new OnboardingFirstFragment();
 
-            navigationHelper.replaceFragment(fragmentManager, fragment, R.id.onboarding_fragment_container_view, true);
-
+            navigationHelper.replaceFragment(fragmentManager, fragment,
+                    R.id.onboarding_fragment_container_view, true);
         }
     }
 }

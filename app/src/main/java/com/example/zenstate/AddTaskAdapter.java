@@ -47,28 +47,25 @@ public class AddTaskAdapter extends RecyclerView.Adapter<AddTaskAdapter.ViewHold
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        if (tasksList != null) {
-            Map.Entry<String, Boolean> task = tasksList.get(position);
-            holder.taskName.setText(task.getKey());
-            holder.deleteButton.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    int positionIndex = holder.getAdapterPosition();
+        Map.Entry<String, Boolean> task = tasksList.get(position);
+        holder.taskName.setText(task.getKey());
+        holder.deleteButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int positionIndex = holder.getAdapterPosition();
 
-                    if (positionIndex != RecyclerView.NO_POSITION) {
-                        String taskKey = task.getKey();
+                if (positionIndex != RecyclerView.NO_POSITION) {
+                    String taskKey = task.getKey();
 
-                        tasksList.remove(positionIndex);
-                        streak.getTasks().remove(taskKey);
+                    tasksList.remove(positionIndex);
+                    streak.getTasks().remove(taskKey);
 
-                        notifyItemRemoved(positionIndex);
-                        notifyItemChanged(positionIndex, tasksList.size());
-                    }
-
+                    notifyItemRemoved(positionIndex);
+                    notifyItemChanged(positionIndex, tasksList.size());
                 }
-            });
-        }
 
+            }
+        });
 
     }
 

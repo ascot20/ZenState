@@ -51,8 +51,8 @@ public class OnboardingSecondFragment extends Fragment {
                 FragmentManager fragmentManager = getParentFragmentManager();
                 Fragment fragment = new OnboardingThirdFragment();
 
-                navigationHelper.replaceFragment(fragmentManager,fragment,
-                        R.id.onboarding_fragment_container_view,true);
+                navigationHelper.replaceFragment(fragmentManager, fragment,
+                        R.id.onboarding_fragment_container_view, true);
             }
         });
     }

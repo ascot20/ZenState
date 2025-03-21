@@ -33,7 +33,6 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
@@ -51,14 +50,9 @@ public class OptionsFragment extends Fragment {
     private Button saveButton;
     private Button clearButton;
 
-    private User loadedUser;
-    private AuthHelper authHelper;
-    private NavigationHelper navigationHelper;
     private ZenStatePreferences zenStatePrefs;
 
     private final String TAG = "OptionsFragment";
-    private final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("dd/MM/yyyy",
-            Locale.getDefault());
 
     public OptionsFragment() {
         // Required empty public constructor
@@ -68,8 +62,6 @@ public class OptionsFragment extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        authHelper = AuthHelper.getInstance();
-        navigationHelper = NavigationHelper.getInstance();
     }
 
     @Override
@@ -101,9 +93,8 @@ public class OptionsFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         zenStatePrefs = new ZenStatePreferences(requireContext());
-        loadedUser = authHelper.getCurrentUser();
 
-        this.loadSavedPefData();
+        loadSavedPefData();
 
         startEditText.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -119,19 +110,6 @@ public class OptionsFragment extends Fragment {
             }
         });
 
-        daysChipGroup.setOnCheckedStateChangeListener(new ChipGroup.OnCheckedStateChangeListener() {
-            @Override
-            public void onCheckedChanged(@NonNull ChipGroup group,
-                                         @NonNull List<Integer> checkedIds) {
-                for (int id : checkedIds) {
-                    Chip chip = group.findViewById(id);
-
-                    if (chip != null) {
-
-                    }
-                }
-            }
-        });
 
         saveButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -141,6 +119,8 @@ public class OptionsFragment extends Fragment {
                         saveDataToPref();
                         Intent serviceIntent = new Intent(requireContext(), ZenService.class);
                         requireContext().startService(serviceIntent);
+
+                        saveButton.setEnabled(false);
                     }
                 }
             }
@@ -150,8 +130,12 @@ public class OptionsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 clearDataFromPref();
+
+                //stop service
                 Intent serviceIntent = new Intent(requireContext(), ZenService.class);
                 requireContext().stopService(serviceIntent);
+
+                saveButton.setEnabled(true);
             }
         });
     }
@@ -206,6 +190,8 @@ public class OptionsFragment extends Fragment {
         String endTime = zenStatePrefs.getZenEndTime();
         startEditText.setText(startTime);
         endEditText.setText(endTime);
+
+        saveButton.setEnabled(startTime.isEmpty() || endTime.isEmpty() || savedZenDays.isEmpty());
 
         Log.d(TAG, "Data loaded from preferences");
     }
@@ -297,7 +283,7 @@ public class OptionsFragment extends Fragment {
         NotificationManager notificationManager =
                 (NotificationManager) requireContext().getSystemService(Context.NOTIFICATION_SERVICE);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !notificationManager.isNotificationPolicyAccessGranted()) {
+        if (!notificationManager.isNotificationPolicyAccessGranted()) {
             Intent intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
             startActivity(intent);
             return false;
@@ -308,7 +294,7 @@ public class OptionsFragment extends Fragment {
     private boolean checkNotificationPermission() {
         if (ContextCompat.checkSelfPermission(requireContext(),
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions((Activity) getContext(),
+            ActivityCompat.requestPermissions((Activity) requireContext(),
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             return false;
         }

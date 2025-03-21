@@ -1,8 +1,5 @@
 package com.example.zenstate;
 
-import android.content.Intent;
-import android.content.IntentFilter;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -34,7 +31,6 @@ public class MainActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         navigationHelper = NavigationHelper.getInstance();
         zenStatePrefs = new ZenStatePreferences(this);
-
     }
 
     @Override
@@ -44,15 +40,13 @@ public class MainActivity extends AppCompatActivity {
         FirebaseUser currentUser = mAuth.getCurrentUser();
         boolean isNewUser = zenStatePrefs.getIsNewUser();
 
-        if(currentUser != null && !isNewUser){
+        if (currentUser != null && !isNewUser) {
             navigationHelper.navigateToActivity(MainActivity.this, AppActivity.class, null);
             finish();
-        }
-        else if(currentUser == null && !isNewUser){
+        } else if (currentUser == null && !isNewUser) {
             navigationHelper.navigateToActivity(MainActivity.this, LogInActivity.class, null);
             finish();
-        }
-        else{
+        } else {
             navigationHelper.navigateToActivity(MainActivity.this, OnboardingActivity.class, null);
             finish();
         }

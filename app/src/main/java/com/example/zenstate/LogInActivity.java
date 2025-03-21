@@ -1,7 +1,6 @@
 package com.example.zenstate;
 
 import android.os.Bundle;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -17,13 +16,15 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.Objects;
+
 public class LogInActivity extends AppCompatActivity {
 
-    private final String TAG = "LogInActivity";
     private TextInputLayout emailTextField;
     private TextInputLayout passwordTextField;
     private Button loginButton;
     private TextView signupTextView;
+
     private NavigationHelper navigationHelper;
     private AuthHelper authHelper;
 
@@ -49,8 +50,10 @@ public class LogInActivity extends AppCompatActivity {
         loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String email = emailTextField.getEditText().getText().toString();
-                String password = passwordTextField.getEditText().getText().toString();
+                String email =
+                        Objects.requireNonNull(emailTextField.getEditText()).getText().toString();
+                String password =
+                        Objects.requireNonNull(passwordTextField.getEditText()).getText().toString();
 
                 if (validateInputs(email, password)) {
                     authHelper.loginUser(email, password, new AuthCallback() {

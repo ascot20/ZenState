@@ -37,7 +37,6 @@ public class OnboardingFirstFragment extends Fragment {
 
         nextButton = view.findViewById(R.id.next_button);
 
-
         return view;
     }
 

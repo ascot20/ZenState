@@ -26,7 +26,7 @@ public class OnboardingThirdFragment extends Fragment {
         super.onCreate(savedInstanceState);
 
         navigationHelper = NavigationHelper.getInstance();
-        zenStatePrefs = new ZenStatePreferences(getContext());
+        zenStatePrefs = new ZenStatePreferences(requireContext());
     }
 
     @Override
@@ -49,7 +49,7 @@ public class OnboardingThirdFragment extends Fragment {
             public void onClick(View v) {
                 zenStatePrefs.changeUserStatus();
                 navigationHelper.navigateToActivity(getContext(), SignupActivity.class, null);
-                getActivity().finish();
+                requireActivity().finish();
             }
         });
     }

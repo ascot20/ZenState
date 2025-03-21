@@ -19,7 +19,7 @@ public class Utils {
     private static final String TAG = "Utils";
     private static final int YEAR_INDEX = 2;
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final SimpleDateFormat timeFormat = new SimpleDateFormat("hh:mm a", Locale.US);
+    private static final SimpleDateFormat TIME_FORMAT = new SimpleDateFormat("hh:mm a", Locale.US);
 
     public static List<Streak> initializeStreaksForYear(int year) {
         List<Streak> streaks = new ArrayList<>();
@@ -36,53 +36,56 @@ public class Utils {
     }
 
     public static long timeToMillis(String time) {
-        try{
-            Date date = timeFormat.parse(time);
-            if(date != null){
+        try {
+            Date date = TIME_FORMAT.parse(time);
+            if (date != null) {
                 return date.getTime();
-            }else {
+            } else {
                 Log.e(TAG, "timeToMillis returned null for " + time);
                 return 0;
             }
-        } catch (ParseException e){
+        } catch (ParseException e) {
             Log.e(TAG, "timeToMillis parsing error", e);
             return 0;
         }
     }
 
     public static String millisToTime(long millis) {
-        if(millis == 0){
+        if (millis == 0) {
             return "";
         }
-        return timeFormat.format(new Date(millis));
+        return TIME_FORMAT.format(new Date(millis));
     }
 
     public static Calendar getCalendarForTime(int dayOfWeek, long timeInMillis) {
         Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(timeInMillis);
 
-        Calendar currentCalendar = Calendar.getInstance();
-        calendar.set(Calendar.DAY_OF_WEEK, dayOfWeek);
-        calendar.set(Calendar.YEAR, currentCalendar.get(Calendar.YEAR));
-        calendar.set(Calendar.MONTH, currentCalendar.get(Calendar.MONTH));
-        calendar.set(Calendar.DAY_OF_MONTH, currentCalendar.get(Calendar.DAY_OF_MONTH));
+        Calendar timeCalendar = Calendar.getInstance();
+        timeCalendar.setTimeInMillis(timeInMillis);
+        int hour = timeCalendar.get(Calendar.HOUR_OF_DAY);
+        int minute = timeCalendar.get(Calendar.MINUTE);
+
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
+        calendar.set(Calendar.DAY_OF_WEEK, dayOfWeek);
 
-        // If the time has already passed today, schedule for next week
-        if (calendar.getTimeInMillis() < System.currentTimeMillis()) {
-            calendar.add(Calendar.DAY_OF_YEAR, 7);
+        // Add week if time has passed
+        if (calendar.before(Calendar.getInstance())) {
+            calendar.add(Calendar.WEEK_OF_YEAR, 1);
             Log.d(TAG, "Scheduling for next week");
         }
+
         return calendar;
     }
 
-    public static void updateStreak(long totalAwayTime, Context context){
+    public static void updateStreak(long totalAwayTime, Context context) {
         AuthHelper authHelper = AuthHelper.getInstance();
         DatabaseHelper databaseHelper = DatabaseHelper.getInstance();
         String userId = authHelper.getCurrentUserId();
 
-        if (userId == null){
+        if (userId == null) {
             Log.w(TAG, "No authenticated user found");
             return;
         }
@@ -104,7 +107,8 @@ public class Utils {
                 }
 
                 ZenStatePreferences sharePrefs = new ZenStatePreferences(context);
-                long sessionDuration = sharePrefs.getZenEndTimeMillis() - sharePrefs.getZenStartTimeMillis();
+                long sessionDuration =
+                        sharePrefs.getZenEndTimeMillis() - sharePrefs.getZenStartTimeMillis();
 
                 todayStreak.setTotalDuration(sessionDuration);
                 todayStreak.setOffTime(totalAwayTime);
