@@ -15,9 +15,6 @@ ZenState helps you stay focused by creating "Zen Sessions" - scheduled periods w
 - **Task Management** - Add and track tasks for specific dates
 - **Cloud Sync** - Data syncs across devices via Firebase
 
-## Screenshots
-
-*Coming soon*
 
 ## Tech Stack
 
